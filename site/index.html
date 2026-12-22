@@ -1162,7 +1162,7 @@ function poseRig(av,e,ph,bt,mv,t,dt){
 const PROC_DEF={skin:1,hair:1,hairC:0,top:0,topC:0,bottom:0,bottomC:0,acc:1};
 function buildAvatar(c,name,isDJ){
   if(!RIG)return buildProc(PROC_DEF,name,isDJ);
-  const g=new THREE.Group();const rig=isMod(c)&&MODR[c.u-10]?buildMod(c,isDJ):(c.u>=0&&c.u<UG.length&&UGR[c.u]?buildUG(c,isDJ):buildRig(c,isDJ));g.add(rig.root);charFXAll(rig.root);const tag=nameSprite(name||'raver',isDJ);g.add(tag);g.userData={rig,tag};return g;
+  const g=new THREE.Group();let rig;try{rig=isMod(c)&&MODR[c.u-10]?buildMod(c,isDJ):(c.u>=0&&c.u<UG.length&&UGR[c.u]?buildUG(c,isDJ):buildRig(c,isDJ))}catch(e){console.error('avatar',e);rig=buildRig(c,isDJ)}g.add(rig.root);charFXAll(rig.root);const tag=nameSprite(name||'raver',isDJ);g.add(tag);g.userData={rig,tag};return g;
 }
 const UGMETA={"1": {"chestY": 1.3385995626449585, "chestZ": 0.13508445024490356, "backZ": -0.17187626659870148, "eyeY": 1.5944048166275024, "faceZ": 0.11298879981040955, "headW": 0.07442481070756912, "neckY": 1.4226279258728027, "neckZ": -0.01237408071756363, "neckR": 0.18299101293087006, "waist": 1.06, "hipR": 0.42906248569488525, "hipZ": 0.17024369537830353, "means": {"top": 0.09378521144390106, "bot": 0.1683991700410843, "sh": 0.12595026195049286, "hair": 0.10198721289634705}, "cov": {"top": 212241, "bot": 279083, "sh": 172110, "hair": 111404}}, "2": {"chestY": 1.3480381965637207, "chestZ": 0.1252957582473755, "backZ": -0.18228909373283386, "eyeY": 1.5973001718521118, "faceZ": 0.10007808357477188, "headW": 0.06522275507450104, "neckY": 1.426403284072876, "neckZ": -0.041241198778152466, "neckR": 0.20228607952594757, "waist": 1.04, "hipR": 0.47221529483795166, "hipZ": 0.1296882927417755, "means": {"top": 0.12301857024431229, "bot": 0.12210335582494736, "sh": 0.3123122751712799, "hair": 0.07969227433204651}, "cov": {"top": 111564, "bot": 304771, "sh": 138635, "hair": 6483}}, "3": {"chestY": 1.2966527938842773, "chestZ": 0.16807019710540771, "backZ": -0.18752515316009521, "eyeY": 1.5288985967636108, "faceZ": 0.12743809819221497, "headW": 0.09259774535894394, "neckY": 1.362096905708313, "neckZ": -0.018460877239704132, "neckR": 0.15771062672138214, "waist": 1.05, "hipR": 0.35117852687835693, "hipZ": 0.14596882462501526, "means": {"top": 0.10849648714065552, "bot": 0.0986829623579979, "sh": 0.09564726799726486, "hair": 0.10904186964035034}, "cov": {"top": 186030, "bot": 62510, "sh": 167346, "hair": 82679}}, "4": {"chestY": 1.3060764074325562, "chestZ": 0.14261038601398468, "backZ": -0.16817505657672882, "eyeY": 1.530875563621521, "faceZ": 0.07357164472341537, "headW": 0.1282634288072586, "neckY": 1.3684698343276978, "neckZ": -0.03623927757143974, "neckR": 0.1372983604669571, "waist": 0.96, "hipR": 0.42919009923934937, "hipZ": 0.11274118721485138, "means": {"top": 0.10397794097661972, "bot": 0.20029042661190033, "sh": 0.1035064309835434, "hair": 0.11703648418188095}, "cov": {"top": 295859, "bot": 87742, "sh": 201612, "hair": 90560}}};
 /* ---------- underground characters (Meshy, rigged) with recolourable clothes, prints, glasses and chains ---------- */
@@ -1201,7 +1201,7 @@ function patColor(p,base,x,y){if(p>=1&&p<=3){const n=vnoise(x/38,y/38,p)*.6+vnoi
   return base}
 function ugTexture(c){const R=UGR[c.u],M=UG[c.u].meta.means;const key=[c.u,c.ut,c.utp,c.ub,c.ubp,c.us,c.uh].join('_');if(UGX.has(key)){const t=UGX.get(key);UGX.delete(key);UGX.set(key,t);return t}
   if(!c.ut&&!c.utp&&!c.ub&&!c.ubp&&!c.us&&!c.uh){UGX.set(key,R.map);return R.map}
-  const img=R.map.image,W=img.width,H=img.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(img,0,0);const D=x.getImageData(0,0,W,H),d=D.data,m=R.maskData;
+  const img=R.map.image,W=img.width,H=img.height;const cv=ugTexture.wk||(ugTexture.wk=document.createElement('canvas'));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,W,H);x.drawImage(img,0,0);const D=x.getImageData(0,0,W,H),d=D.data,m=R.maskData;
   const top=c.ut?hexRGB(CLOTH[c.ut]):null,bot=c.ub?hexRGB(CLOTH[c.ub]):null,sh=c.us?hexRGB(CLOTH[c.us]):null,hr=c.uh?hexRGB(HAIRC[c.uh]):null;
   for(let i=0,p=0;i<d.length;i+=4,p++){const mr=m[i],mg=m[i+1];if(!mr&&mg<128)continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,lum=.3*r+.59*g+.11*b;let col=null,mean=.12;
     if(mg>=128&&hr){col=hr;mean=M.hair}
@@ -1209,8 +1209,8 @@ function ugTexture(c){const R=UGR[c.u],M=UG[c.u].meta.means;const key=[c.u,c.ut,
     else if(mr>=128&&mr<212&&(bot||c.ubp)){col=patColor(c.ubp,bot||[.08,.08,.09],p%W,p/W|0);mean=M.bot}
     else if(mr>=212&&sh){col=sh;mean=M.sh}
     if(!col)continue;const s=Math.min(1.7,Math.max(.15,lum/Math.max(.03,mean)*.95));d[i]=Math.min(255,col[0]*s*255);d[i+1]=Math.min(255,col[1]*s*255);d[i+2]=Math.min(255,col[2]*s*255)}
-  x.putImageData(D,0,0);const t=new THREE.CanvasTexture(cv);t.flipY=R.map.flipY;t.encoding=R.map.encoding;UGX.set(key,t);
-  while(UGX.size>28){const k=UGX.keys().next().value;const tt=UGX.get(k);if(tt!==R.map&&tt.dispose)tt.dispose();UGX.delete(k)}return t}
+  x.putImageData(D,0,0);const OS=Math.min(W,isTouch?1024:2048);const oc=document.createElement('canvas');oc.width=OS;oc.height=Math.round(H*OS/W);oc.getContext('2d').drawImage(cv,0,0,oc.width,oc.height);const t=new THREE.CanvasTexture(oc);t.flipY=R.map.flipY;t.encoding=R.map.encoding;UGX.set(key,t);
+  while(UGX.size>(isTouch?14:28)){const k=UGX.keys().next().value;const tt=UGX.get(k);if(tt!==R.map&&tt.dispose)tt.dispose();UGX.delete(k)}return t}
 
 /* prints, drawn on canvas; text in a metal font */
 const PRX={};
@@ -1622,7 +1622,7 @@ const strobeEl=document.getElementById('strobefx');const npcs=[];
 let boothDJ=null;function makeBooth(){if(boothDJ)scene.remove(boothDJ);boothDJ=buildAvatar(cleanCfg({g:0,head:6,body:6,legs:6,feet:6,skin:2,cloth:1,neon:1,bag:0,u:0,pf:1,pc:1,gl:3,nk:2,pd:1}),'',true);boothDJ.position.set(0,stage.visible?1:STAGE_DJ_Y,STZ+(stage.visible?1.4:STAGE_DJ_Z));boothDJ.userData.tag.visible=false;scene.add(boothDJ)}makeBooth();
 {const sit=npcs.slice(-4);sit.forEach((n,i)=>{const a=-Math.PI/2+(i-1.5)*.62+Math.PI;const x=Math.cos(a)*3.3,z=27+Math.sin(a)*3.3;n.av.position.set(x,0,z);n.av.rotation.y=Math.atan2(-x,27-z);n.sit=1;n.sm=[1,2,1,3][i];n.o=0});
  for(const n of npcs.slice(0,6))if(!n.sit&&Math.random()<.5)n.sm=1}
-function refreshAll(){rebuildMe();for(const n of npcs){const p=n.av.position.clone(),r=n.av.rotation.y;scene.remove(n.av);n.av=buildAvatar(n.c,'',false);n.av.position.copy(p);n.av.rotation.y=r;n.av.userData.tag.visible=false;scene.add(n.av)}makeBooth();for(const r of remotes.values())r.key=''}
+function refreshAll(){try{rebuildMe()}catch(e){console.error(e)}for(const n of npcs){const p=n.av.position.clone(),r=n.av.rotation.y;let na;try{na=buildAvatar(n.c,'',false)}catch(e){console.error(e);continue}scene.remove(n.av);n.av=na;n.av.position.copy(p);n.av.rotation.y=r;n.av.userData.tag.visible=false;scene.add(n.av)}makeBooth();for(const r of remotes.values())r.key=''}
 
 /* ---------- remote players ---------- */
 const remotes=new Map();
@@ -1878,7 +1878,7 @@ async function connect(){
   try{room=await claude.use('room')}catch(e){}
   if(room){
     room.onPeers(ch=>{for(const p of ch.left){const r=remotes.get(p.peer);if(r&&r.av)scene.remove(r.av);remotes.delete(p.peer)}
-      for(const p of [...ch.joined,...ch.updated]){if(p.sameTab||p.kind!=='viewer'||!p.presence||!p.presence.n)continue;remoteFor(p);onPeerOffer(p);
+      for(const p of [...ch.joined,...ch.updated]){if(p.sameTab||p.kind!=='viewer'||!p.presence||!p.presence.n)continue;try{remoteFor(p);onPeerOffer(p)}catch(e){console.error('peer',e);continue}
         const fxp=p.presence.fx;if(fxp&&typeof fxp==='object'){const at=+fxp.at,uid0=p.by||p.presence.uid;if(at>lastFxSeen&&Math.abs(Date.now()-at)<6000&&vjIds.includes(uid0)){lastFxSeen=at;applyFx(String(fxp.k))}}
         const d=+p.presence.drop;if(d&&d>lastDropSeen&&Math.abs(Date.now()-d)<6000){const uid=p.by||p.presence.uid;if(track&&uid===track.by||djIds.includes(uid)){lastDropSeen=d;triggerDrop()}}}
       $('count').textContent=(onlineIds().length)+' na pista';updateDJButton();renderOwner()},()=>{});
