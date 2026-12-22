@@ -37,7 +37,7 @@ input:focus{outline:2px solid #19e6ff;outline-offset:1px}
 <script src="config.js"></script><script src="vendor/supabase.js"></script>
 <script>
 const C=window.RAVE_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);let up=false;const $=id=>document.getElementById(id);
-sb.auth.getSession().then(({data})=>{if(data.session)location.replace('index.html')});
+if(/[?&]saiu=1/.test(location.search)){sb.auth.signOut({scope:'local'}).catch(()=>{})}else sb.auth.getSession().then(({data})=>{if(data.session)location.replace('index.html')});
 function mode(u){up=u;$('tIn').classList.toggle('on',!u);$('tUp').classList.toggle('on',u);$('tIn').setAttribute('aria-selected',!u);$('tUp').setAttribute('aria-selected',u);$('nickBox').classList.toggle('hide',!u);$('go').textContent=u?'Criar conta e entrar':'Entrar na festa';$('pass').autocomplete=u?'new-password':'current-password';$('msg').textContent=''}
 $('tIn').onclick=()=>mode(false);$('tUp').onclick=()=>mode(true);
 const say=(t,ok)=>{$('msg').textContent=t;$('msg').classList.toggle('ok',!!ok)};

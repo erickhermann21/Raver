@@ -9,7 +9,7 @@ window.NOW=()=>Date.now()+clockOff;
 async function syncClock(){try{const t0=Date.now();const {data,error}=await sb.rpc('server_now');const t1=Date.now();if(!error&&data){clockOff=new Date(data).getTime()-(t0+t1)/2}}catch(e){}}
 const ready=(async()=>{const {data}=await sb.auth.getSession();session=data.session;if(!session){location.replace('login.html');return false}await syncClock();setInterval(syncClock,60000);return true})();
 sb.auth.onAuthStateChange((ev,s)=>{session=s;if(ev==='SIGNED_OUT')location.replace('login.html')});
-window.raveLogout=()=>sb.auth.signOut();
+window.raveLogout=async()=>{try{await sb.auth.signOut({scope:'local'})}catch(e){}try{for(const k of Object.keys(localStorage))if(k.startsWith('sb-'))localStorage.removeItem(k)}catch(e){}location.replace('login.html?saiu=1')};
 const colOf=p=>p.split('/')[0];
 const DOCL=new Set();let docCh=null;
 function docChannel(){if(docCh)return;docCh=sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{const r=(pl.new&&pl.new.path)?pl.new:pl.old;for(const f of [...DOCL])try{f(r||{})}catch(e){}}).subscribe()}

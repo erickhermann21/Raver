@@ -347,11 +347,11 @@ const washB=new THREE.PointLight(0xff3b1f,2.2,40,1.6);washB.position.set(8,6,-8)
 const stageGlow=new THREE.PointLight(0x5577ff,1.5,35,1.4);stageGlow.position.set(0,6,-14);scene.add(stageGlow);
 
 /* VJ projection-mapping shader: world-space, so every stage piece shares the same projection */
-const U={uT:{value:0},uK:{value:0},uScene:{value:0},uSceneB:{value:0},uMix:{value:0},uMode:{value:0},uFree:{value:1},uDrop:{value:0},uPal:{value:0},uInt:{value:1},uFlash:{value:0},uBlack:{value:0},uBoost:{value:0},uBeat:{value:0},uKT:{value:9},uDay:{value:0},uB:{value:[0,0,0,0,0,0,0,0]}};
+const U={uT:{value:0},uK:{value:0},uScene:{value:0},uSceneB:{value:0},uMix:{value:0},uMode:{value:0},uFree:{value:1},uDrop:{value:0},uPal:{value:0},uPA:{value:new THREE.Color()},uPB:{value:new THREE.Color()},uInt:{value:1},uFlash:{value:0},uBlack:{value:0},uBoost:{value:0},uBeat:{value:0},uKT:{value:9},uDay:{value:0},uB:{value:[0,0,0,0,0,0,0,0]}};
 /* VJ projection mapping. Works in world space, so every surface of the stage shares one projection.
    The zones below follow the sculpted stage: hanging speakers, spiked wheels, portal ring, columns, dome, truss. */
 const VJ_FS=`
-uniform float uT,uK,uScene,uSceneB,uMix,uMode,uFree,uDrop,uPal,uInt,uFlash,uBlack,uBoost,uBeat,uKT,uDay;uniform float uB[8];varying vec3 vW;varying vec3 vN;
+uniform float uT,uK,uScene,uSceneB,uMix,uMode,uFree,uDrop,uPal,uInt,uFlash,uBlack,uBoost,uBeat,uKT,uDay;uniform vec3 uPA,uPB;uniform float uB[8];varying vec3 vW;varying vec3 vN;
 #ifdef TEX
 varying vec2 vUv;uniform sampler2D uMap;
 #endif
@@ -370,6 +370,7 @@ vec3 pal(float t){
  if(uPal<3.5)return mix(vec3(0.,.55,1.),vec3(.85,.97,1.),t);
  if(uPal<4.5)return .5+.5*cos(6.2831*(t*.8+uT*.04+vec3(0.,.33,.67)));
  if(uPal<5.5)return vec3(.15+t*.85);
+ if(uPal>6.5)return mix(uPA,uPB,smoothstep(0.,1.,t));
  return acid(t*.8+uT*.02);}
 float zone(vec2 p,out vec2 wc){vec2 q=vec2(abs(p.x),p.y);float sx=p.x<0.?-1.:1.;wc=vec2(0.);
  if(q.x>9.2&&q.x<12.8&&p.y>6.7&&p.y<10.4)return 1.;
@@ -493,7 +494,7 @@ vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*nor
 const vjMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VJ_VS,fragmentShader:VJ_FS,extensions:{derivatives:true}});
 function vjTexMat(map){return new THREE.ShaderMaterial({uniforms:Object.assign({uMap:{value:map}},U),side:THREE.DoubleSide,defines:{TEX:1},vertexShader:VJ_VS,fragmentShader:VJ_FS,extensions:{derivatives:true}})}
 const VJ_SCENES=['Fluido','Túnel','Caleidoscópio','Anéis','Contornos','Peças no ritmo','Rodas girando','Scanner','Fogo','Glitch','Respiração','Mandala','Mapeamento total','Equalizador','Corrida de luz','Olho','Grade neon','Ondas de choque','Raios','Chuva','Varredura','Psicodélico UV','Mandala ácida','Tribal fractal'];
-const VJ_PALS=[['Azul e vermelho','#1a4dff','#ff2a0a'],['UV ácido','#7314ff','#33ff59'],['Fogo','#e61f00','#ffcc26'],['Gelo','#008cff','#d9f7ff'],['Arco-íris','#ff3b8a','#3bd1ff'],['Branco','#555555','#ffffff'],['Ácido UV','#19e6ff','#ff2a1a']];
+const VJ_PALS=[['Azul e vermelho','#1a4dff','#ff2a0a'],['UV ácido','#7314ff','#33ff59'],['Fogo','#e61f00','#ffcc26'],['Gelo','#008cff','#d9f7ff'],['Arco-íris','#ff3b8a','#3bd1ff'],['Branco','#555555','#ffffff'],['Ácido UV','#19e6ff','#ff2a1a'],['Rosa e ciano','#ff2a8a','#19e6ff'],['Roxo e laranja','#7a1cff','#ff8a00'],['Verde tóxico','#0f5c00','#7dff00'],['Pôr do sol','#ff3d6e','#ffb347'],['Oceano','#003a7a','#00e5c3'],['Ouro','#3a2600','#ffd21a'],['Magenta e amarelo','#ff00b3','#fff200'],['Sangue','#3a0008','#ff1f3d'],['Lavanda','#5b3cff','#ffb3f0'],['Menta e rosa','#2bffb3','#ff5cd6'],['Vermelho e branco','#ff1a1a','#ffffff'],['Azul profundo','#0a0a5c','#3b7dff']];
 const VJ_MODES=['Mistura','Somar','Multiplicar','Diferença','Peças','Alternar na batida'];
 
 
@@ -1884,7 +1885,7 @@ async function connect(){
   if(room){
     room.onPeers(ch=>{for(const p of ch.left){const r=remotes.get(p.peer);if(r&&r.av)scene.remove(r.av);remotes.delete(p.peer)}
       for(const p of [...ch.joined,...ch.updated]){if(p.sameTab||p.kind!=='viewer'||!p.presence||!p.presence.n)continue;if(bannedIds.includes(p.by||p.presence.uid)){const r=remotes.get(p.peer);if(r&&r.av)scene.remove(r.av);remotes.delete(p.peer);continue}try{remoteFor(p);onPeerOffer(p)}catch(e){console.error('peer',e);continue}
-        const fxp=p.presence.fx;if(fxp&&typeof fxp==='object'){const at=+fxp.at,uid0=p.by||p.presence.uid;if(at>lastFxSeen&&Math.abs(Date.now()-at)<6000&&vjIds.includes(uid0)){lastFxSeen=at;applyFx(String(fxp.k))}}
+        const fxp=p.presence.fx;if(fxp&&typeof fxp==='object'){const at=+fxp.at,uid0=p.by||p.presence.uid;const kk0=String(fxp.k);if(at>lastFxSeen&&(Math.abs(Date.now()-at)<6000||kk0==='bon')&&vjIds.includes(uid0)){lastFxSeen=at;applyFx(kk0)}}
         const d=+p.presence.drop;if(d&&d>lastDropSeen&&Math.abs(Date.now()-d)<6000){const uid=p.by||p.presence.uid;if(track&&uid===track.by||djIds.includes(uid)){lastDropSeen=d;triggerDrop()}}}
       $('count').textContent=(onlineIds().length)+' na pista';updateDJButton();renderOwner()},()=>{});
   }
@@ -1923,7 +1924,7 @@ $('stageBtn').onclick=()=>goStage(!me.stg);$('hudDrop').onclick=()=>$('dropBtn')
 $('dropBtn').onclick=()=>{const t=Date.now();triggerDrop();lastDropSeen=t;if(room)room.presence({drop:t}).catch(()=>{})};
 
 /* VJ desk */
-function applyFx(k){const n=Date.now();if(k==='strobe')fx.strobe=n+1600;else if(k==='black')fx.black=n+2200;else if(k==='flash')fx.flash=1}
+function applyFx(k){const n=Date.now();if(k==='strobe'){fx.black=0;fx.strobe=n+1600}else if(k==='flash'){fx.black=0;fx.flash=1}else if(k==='bon')fx.black=Infinity;else if(k==='boff')fx.black=0;else if(k==='black')fx.black=n+2200;$('fxBlack').classList.toggle('on',fx.black===Infinity)}
 function sendFx(k){const at=Date.now();lastFxSeen=at;applyFx(k);if(room)room.presence({fx:{k,at}}).catch(()=>{})}
 function renderVJ(){if($('vjModal').classList.contains('hide'))return;const m=!vj.auto;
   $('vjRnd').classList.toggle('on',!!vj.rnd);$('vjRndT').value=vj.rndT||8;$('vjRndV').textContent=vj.rndT||8;
@@ -1955,7 +1956,7 @@ for(const [id,k] of [['vjFlt','flt'],['vjFst','fst'],['vjLzm','lzm'],['vjLzc','l
 $('vjPals').onclick=e=>{const b=e.target.closest('button');if(b)setVJ({pal:+b.dataset.i,auto:false},1)};
 $('vjInt').oninput=e=>setVJ({inten:+e.target.value,auto:false});
 $('vjSpd').oninput=e=>setVJ({speed:+e.target.value,auto:false});
-$('fxStrobe').onclick=()=>sendFx('strobe');$('fxFlash').onclick=()=>sendFx('flash');$('fxBlack').onclick=()=>sendFx('black');
+$('fxStrobe').onclick=()=>sendFx('strobe');$('fxFlash').onclick=()=>sendFx('flash');$('fxBlack').onclick=()=>sendFx(fx.black===Infinity?'boff':'bon');
 
 /* ---------- admin: tap a player for DJ / VJ / offer ---------- */
 let adminIds=[];const seenOf=new Set(),seenOfr=new Set();let pmTarget=null,curOffer=null;
@@ -2196,7 +2197,7 @@ function step(){
   vjT+=dt*(vj.auto?1:vj.speed);U.uT.value=vjT;U.uK.value=Math.min(1.5,B.k);U.uFree.value=B.free?1:0;U.uDrop.value=dropping?Math.max(0,(dropUntil-Date.now())/8000):0;
   const AUTO=[21,12,22,0,14,23,6,15,17,21,5,13,22,1,16,18,23,4,11,19,8,20,3,9,2,7,10];const segF=B.free?t/12:sceneIdx+((B.beats%16)/16);const seg=Math.floor(segF),fr=segF-seg;
   if(vj.auto){U.uScene.value=AUTO[seg%AUTO.length];U.uSceneB.value=AUTO[(seg+1)%AUTO.length];U.uMix.value=Math.max(0,(fr-.75)/.25);U.uMode.value=0;U.uPal.value=[6,0,6,1][Math.floor(seg/5)%4]}
-  else{U.uScene.value=vj.scene;U.uSceneB.value=vj.sceneB;U.uMix.value=vj.mix;U.uMode.value=vj.mode;U.uPal.value=vj.pal}
+  else{U.uScene.value=vj.scene;U.uSceneB.value=vj.sceneB;U.uMix.value=vj.mix;U.uMode.value=vj.mode;U.uPal.value=vj.pal;{const pp=VJ_PALS[vj.pal]||VJ_PALS[0];U.uPA.value.set(pp[1]);U.uPB.value.set(pp[2])}}
   U.uInt.value=vj.auto?1:vj.inten;U.uBoost.value=vj.auto?.5:vj.boost;U.uBeat.value=B.bpm?B.beats:Math.floor(t*2);
   if(B.k>.9&&!step.kOn){step.kOn=1;step.lastKick=t}if(B.k<.6)step.kOn=0;U.uKT.value=t-(step.lastKick||-99);
   {const bb=U.uB.value;if(analyser&&audioEl&&!audioEl.paused&&track&&track.kind==='file'){analyser.getByteFrequencyData(fbuf);const L=fbuf.length;for(let i=0;i<8;i++){const lo=Math.floor(Math.pow(L,i/8)),hi=Math.max(lo+1,Math.floor(Math.pow(L,(i+1)/8)));let m=0;for(let j=lo;j<hi;j++)m+=fbuf[j];bb[i]+=((m/(hi-lo)/255)-bb[i])*.35}}
