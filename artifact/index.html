@@ -219,7 +219,7 @@ body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{bo
     <div class="note" id="djWhy"></div>
     <div><label class="note" for="djLink">Link do YouTube ou SoundCloud</label><input id="djLink" type="url" placeholder="https://soundcloud.com/…" autocomplete="off"></div>
     <div class="split">
-      <div><label class="note" for="djBpm">BPM (darkpsy ~150, psycore 170+)</label><input id="djBpm" type="number" min="0" max="260" value="150"></div>
+      <div><label class="note" for="djBpm">BPM (darkpsy ~150, psycore 170+)</label><input id="djBpm" type="number" min="0" max="300" value="150"></div>
       <button id="djSendLink">Tocar link</button>
     </div>
     <div id="tapBox" class="hide" style="border:1px solid var(--line);border-radius:14px;padding:10px">
@@ -1663,8 +1663,8 @@ function analyse(now){
     analyser.getByteFrequencyData(fbuf);const hz=actx.sampleRate/analyser.fftSize;const hi=Math.max(2,Math.round(150/hz));let sum=0;for(let i=1;i<=hi;i++)sum+=fbuf[i];const bass=sum/hi/255;
     B.short=B.short*.82+bass*.18;
     const t=now/1000;
-    if(bass>B.short*1.28&&bass>.32&&t-B.lastBeat>.26){const iv=t-B.lastBeat;B.lastBeat=t;B.k=1;B.beats++;if(iv<1.2){B.intervals.push(iv);if(B.intervals.length>12)B.intervals.shift()}
-      if(B.intervals.length>=6){const s=[...B.intervals].sort((a,b)=>a-b),med=s[s.length>>1];const spread=(s[s.length-2]-s[1])/med;B.bpmEst=Math.round(60/med);B.free=spread>.45||B.bpmEst>220}}
+    if(bass>B.short*1.28&&bass>.32&&t-B.lastBeat>.185){const iv=t-B.lastBeat;B.lastBeat=t;B.k=1;B.beats++;if(iv<1.2){B.intervals.push(iv);if(B.intervals.length>12)B.intervals.shift()}
+      if(B.intervals.length>=6){const s=[...B.intervals].sort((a,b)=>a-b),med=s[s.length>>1];const spread=(s[s.length-2]-s[1])/med;B.bpmEst=Math.round(60/med);B.free=spread>.45||B.bpmEst>300}}
     // drop detection: a breakdown (bass far under its long average) followed by the bass coming back hard
     if(bass<B.long*.35){B.quietT+=1/60}else if(B.quietT>0&&bass>B.long*.6){B.armed=B.quietT>1.4;B.quietT=0}
     if(B.armed&&bass>B.long*1.05&&t-B.lastDrop>20){B.armed=false;B.lastDrop=t;triggerDrop()}
@@ -1673,7 +1673,7 @@ function analyse(now){
     B.bpm=B.free?0:B.bpmEst;
   }else{
     // link mode / silence: run the clock from the BPM the DJ gave; too fast or unknown -> free light show
-    const bpm=track&&track.kind==='link'?track.bpm:0;B.free=!bpm||bpm>210;B.bpm=B.free?0:bpm;
+    const bpm=track&&track.kind==='link'?track.bpm:0;B.free=!bpm||bpm>300;B.bpm=B.free?0:bpm;
     if(!B.free){const beats=(songTime()-(track.off||0))*bpm/60;const bi=Math.floor(beats);if(bi!==B.beats){B.beats=bi;B.k=1}}
   }
   B.k*=Math.pow(.02,1/60*(B.bpm?B.bpm/120:1)*1.4);
@@ -1846,7 +1846,7 @@ async function connect(){
     db.doc('config/vjs').onSnapshot(s=>{const d=s.exists?s.data():{};vjIds=Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];if(canEdit&&!connect.ownerVJ&&!(s.metadata&&s.metadata.fromCache)&&!vjIds.includes(myId)){connect.ownerVJ=1;db.doc('config/vjs').set({ids:[...vjIds,myId]}).catch(()=>{})}const was=amVJ;amVJ=vjIds.includes(myId);$('btnVJ').classList.toggle('hide',!amVJ);if(was!==amVJ){if(!amDJ&&!amVJ)cfg.neon=0;rebuildMe();if(mode==='creator')renderOpts();if(amVJ)toast('Você é VJ da festa: abra a Mesa do VJ')}for(const r of remotes.values())r.key='';renderOwner();renderPM()},()=>{});
     db.doc('stage/vj').onSnapshot(s=>{if(!s.exists)return;const d=s.data()||{};const num=(v,lo,hi,df)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):df};vj={auto:d.auto!==false,scene:Math.round(num(d.scene,0,VJ_SCENES.length-1,0)),sceneB:Math.round(num(d.sceneB,0,VJ_SCENES.length-1,12)),mix:num(d.mix,0,1,0),mode:Math.round(num(d.mode,0,VJ_MODES.length-1,0)),lz:d.lz===0?0:1,pal:Math.round(num(d.pal,0,VJ_PALS.length-1,0)),inten:num(d.inten,.3,2,1),speed:num(d.speed,.25,3,1),boost:d.boost?1:0,flt:Math.round(num(d.flt,0,2,1)),fst:Math.round(num(d.fst,0,CF_STY.length-1,0)),lzm:Math.round(num(d.lzm,0,LZ_MODES.length-1,0)),lzc:Math.round(num(d.lzc,0,LZ_COLS.length-1,0)),rnd:d.rnd?1:0,rndT:Math.round(num(d.rndT,2,60,8)),by:typeof d.by==='string'?d.by:null};renderVJ()},()=>{});
     watchSugs();
-    db.doc('stage/now').onSnapshot(s=>{if(!s.exists){track=null;applyTrack();return}const d=s.data();const ok=d&&typeof d.url==='string'&&(d.kind==='file'?/^\/_blob\/[\w-]+$/.test(d.url):/^https:\/\//.test(d.url));track=ok?{kind:d.kind==='file'?'file':'link',url:d.url,title:String(d.title||'').slice(0,80),by:typeof d.by==='string'?d.by:null,at:+d.at||Date.now(),bpm:Math.max(0,Math.min(260,+d.bpm||0)),off:isFinite(+d.off)?Math.max(-10,Math.min(10,+d.off)):0}:null;beatState.beats=0;if(mode==='play')applyTrack();sceneIdx++},()=>{})}
+    db.doc('stage/now').onSnapshot(s=>{if(!s.exists){track=null;applyTrack();return}const d=s.data();const ok=d&&typeof d.url==='string'&&(d.kind==='file'?/^\/_blob\/[\w-]+$/.test(d.url):/^https:\/\//.test(d.url));track=ok?{kind:d.kind==='file'?'file':'link',url:d.url,title:String(d.title||'').slice(0,80),by:typeof d.by==='string'?d.by:null,at:+d.at||Date.now(),bpm:Math.max(0,Math.min(300,+d.bpm||0)),off:isFinite(+d.off)?Math.max(-10,Math.min(10,+d.off)):0}:null;beatState.beats=0;if(mode==='play')applyTrack();sceneIdx++},()=>{})}
   try{room=await claude.use('room')}catch(e){}
   if(room){
     room.onPeers(ch=>{for(const p of ch.left){const r=remotes.get(p.peer);if(r&&r.av)scene.remove(r.av);remotes.delete(p.peer)}
@@ -1871,12 +1871,12 @@ function saveGrid(){renderTap();clearTimeout(gridT);gridT=setTimeout(()=>{if(db&
 function tap(){if(!track||track.kind!=='link')return;const t=songTime();if(taps.length&&t-taps[taps.length-1]>2.2)taps=[];taps.push(t);if(taps.length>16)taps.shift();
   const n=taps.length;if(n<4){$('tapInfo').textContent='Continue… '+n;return}
   // least squares over the taps: period and where the beat lands
-  let sx=0,sy=0,sxx=0,sxy=0;taps.forEach((y,i)=>{sx+=i;sy+=y;sxx+=i*i;sxy+=i*y});const per=(n*sxy-sx*sy)/(n*sxx-sx*sx);if(!(per>.2&&per<1.5))return;
-  const a=(sy-per*sx)/n;track.bpm=Math.min(260,60/per);track.off=((a%per)+per)%per;beatState.free=false;saveGrid()}
+  let sx=0,sy=0,sxx=0,sxy=0;taps.forEach((y,i)=>{sx+=i;sy+=y;sxx+=i*i;sxy+=i*y});const per=(n*sxy-sx*sy)/(n*sxx-sx*sx);if(!(per>.19&&per<1.5))return;
+  const a=(sy-per*sx)/n;track.bpm=Math.min(300,60/per);track.off=((a%per)+per)%per;beatState.free=false;saveGrid()}
 async function setTrack(t){track=t;applyTrack();sceneIdx++;if(db){try{await db.doc('stage/now').set(t)}catch(e){$('djErr').textContent='Não consegui salvar o som pra todo mundo (talvez você só tenha permissão de ver). Ele toca só pra você.';return false}}return true}
 $('djSendLink').onclick=async()=>{const v=$('djLink').value.trim();let u;try{u=new URL(v)}catch(e){$('djErr').textContent='Cole um link completo, começando com https://';return}
   if(u.protocol!=='https:'||!OK_HOSTS.test(u.hostname)){$('djErr').textContent='Só links do YouTube ou SoundCloud';return}
-  const bpm=Math.max(0,Math.min(260,Math.round(+$('djBpm').value||0)));const title=(u.hostname.includes('soundcloud')?decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0]||'SoundCloud').replace(/-/g,' '):'Som do YouTube').slice(0,80);
+  const bpm=Math.max(0,Math.min(300,Math.round(+$('djBpm').value||0)));const title=(u.hostname.includes('soundcloud')?decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0]||'SoundCloud').replace(/-/g,' '):'Som do YouTube').slice(0,80);
   if(await setTrack({kind:'link',url:u.href,title,by:myId,at:Date.now(),bpm})){$('djModal').classList.add('hide');toast('Som na pista')}};
 $('djFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('djErr').textContent='';
   if(/^audio\//.test(f.type)||/\.(mp3|wav|ogg|m4a|flac|aac)$/i.test(f.name)){$('djErr').textContent='O site só aceita vídeo: transforme a música em MP4 ou WebM (um vídeo com tela preta e o áudio serve) e envie de novo.';e.target.value='';return}
@@ -2134,7 +2134,7 @@ $('sugSend').onclick=async()=>{const v=$('sugLink').value.trim();let u;try{u=new
   catch(e){$('sugErr').textContent='Não consegui enviar (talvez você só tenha permissão de ver).'}};
 function renderSugs(){const L=$('sugList');L.textContent='';if(!sugs.length){L.textContent='Nenhuma sugestão ainda.';}
   for(const sg of sugs){const row=document.createElement('div');row.className='sugrow';const sp=document.createElement('span');sp.textContent=sg.title+' · '+sg.nick;
-    const play=document.createElement('button');play.textContent='Tocar';play.onclick=async()=>{const bpm=Math.max(0,Math.min(260,Math.round(+$('djBpm').value||0)));if(await setTrack({kind:'link',url:sg.url,title:sg.title,by:myId,at:Date.now(),bpm})){db.doc('queue/'+sg.id).delete().catch(()=>{});toast('Tocando a sugestão de '+sg.nick)}};
+    const play=document.createElement('button');play.textContent='Tocar';play.onclick=async()=>{const bpm=Math.max(0,Math.min(300,Math.round(+$('djBpm').value||0)));if(await setTrack({kind:'link',url:sg.url,title:sg.title,by:myId,at:Date.now(),bpm})){db.doc('queue/'+sg.id).delete().catch(()=>{});toast('Tocando a sugestão de '+sg.nick)}};
     const del=document.createElement('button');del.textContent='Remover';del.onclick=()=>db.doc('queue/'+sg.id).delete().catch(()=>{});row.append(sp,play,del);L.append(row)}
   $('btnDJ').textContent='Cabine do DJ'+(sugs.length?' ('+sugs.length+')':'')}
 function watchSugs(){if(!db)return;try{db.collection('queue').orderBy('at').limit(30).onSnapshot(sn=>{sugs=sn.docs.map(d=>{const x=d.data()||{};return{id:d.id,url:typeof x.url==='string'&&/^https:\/\//.test(x.url)?x.url:'',title:String(x.title||'Som').slice(0,60),nick:String(x.nick||'raver').slice(0,16)}}).filter(x=>x.url&&(()=>{try{return OK_HOSTS.test(new URL(x.url).hostname)}catch(e){return false}})());renderSugs()},()=>{})}catch(e){}}
