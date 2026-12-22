@@ -1125,7 +1125,7 @@ function poseRig(av,e,ph,bt,mv,t,dt){
     if(!R.headRel){const sv=R.rest.map(([bn])=>bn.quaternion.clone());for(const [bn,q] of R.rest)bn.quaternion.copy(q);const rp=R.root.position.clone(),rr=R.root.rotation.y;av.updateMatrixWorld(true);const aq=new THREE.Quaternion();av.getWorldQuaternion(aq);aq.invert();
       R.headRel={};for(const k of ['hips','torso','chest','neck','head'])if(B[k]){const q=new THREE.Quaternion();B[k].getWorldQuaternion(q);R.headRel[k]=aq.clone().multiply(q)}R.rest.forEach(([bn],i)=>bn.quaternion.copy(sv[i]));R.root.position.copy(rp);R.root.rotation.y=rr;av.updateMatrixWorld(true)}
     {const aq=new THREE.Quaternion();av.getWorldQuaternion(aq);R.root.position.x=0;R.root.position.z=0;for(const k of ['hips','torso','chest','neck','head'])if(R.headRel[k]){const w=aq.clone().multiply(R.headRel[k]);B[k].parent.getWorldQuaternion(_pq);B[k].quaternion.copy(_pq.invert().multiply(w));B[k].updateMatrixWorld(true)}}const nd=Math.pow(b,1.6);T('neck',1,0,0,nd*.05);T('head',1,0,0,nd*.09-.02);snap()}
-  else if(e==='giro'){R.root.rotation.y=(t*3)%(Math.PI*2);R.root.position.y=Y0+-b*.03;T('ual',0,0,1,1.3);T('uar',0,0,1,-1.3)}
+  else if(e==='giro'){R.root.position.y=Y0+-b*.03;T('ual',0,0,1,1.3);T('uar',0,0,1,-1.3);T('lal',0,0,1,.15);T('lar',0,0,1,-.15);R.root.rotation.y=(t*3)%(Math.PI*2);av.updateMatrixWorld(true)}
   else if(e==='xama'){const w=Math.sin(t*2.2);R.root.position.y=Y0+-b*.04;T('chest',0,0,1,w*.15);T('head',1,0,0,b*.2);
     T('ual',0,0,1,2.1+w*.45);T('uar',0,0,1,-2.1+w*.45);T('lal',0,0,1,w*.6);T('lar',0,0,1,w*.6)}
   else if(e==='pulo'){R.root.position.y=Y0+b*.45;T('ull',1,0,0,-.7*b);T('lll',1,0,0,1.2*b);T('ulr',1,0,0,-.7*b);T('llr',1,0,0,1.2*b);T('ual',0,0,1,1.3*b);T('uar',0,0,1,-1.3*b)}
