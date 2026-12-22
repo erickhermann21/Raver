@@ -84,6 +84,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #7fa0ff;outline-offse
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 #top{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top)) 10px 0;flex-wrap:wrap}
+#volBox{display:flex;align-items:center;gap:8px;margin-top:6px}#volBox input{flex:1;max-width:220px;accent-color:#b06bff;height:28px}#volIc{font-size:15px;width:20px;cursor:pointer}
 #np{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;flex:1 1 240px;max-width:520px;backdrop-filter:blur(8px)}
 #np b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #np span{font-size:13px;color:var(--dim)}
@@ -155,7 +156,7 @@ body:not(.sndTried) #btnSound:not(.hide){position:fixed!important;inset:0!import
 </style>
 <div id="hud" class="hide">
   <div id="top">
-    <div id="np"><b id="npTitle">Silêncio na pista</b><span id="npSub">Aguardando um DJ escolher o som</span> <a id="npLink" class="hide" href="#" target="_blank" rel="noopener">Abrir som ↗</a></div>
+    <div id="np"><b id="npTitle">Silêncio na pista</b><span id="npSub">Aguardando um DJ escolher o som</span> <a id="npLink" class="hide" href="#" target="_blank" rel="noopener">Abrir som ↗</a><label id="volBox" title="Volume"><span id="volIc" aria-hidden="true">🔊</span><input id="vol" type="range" min="0" max="100" step="1" value="80" aria-label="Volume da música"></label></div>
     <div id="tools">
       <button id="btnSound" class="hide" aria-label="Toque em qualquer lugar para ativar o som">Ativar som</button>
       <button id="btnDJ" class="hide">Cabine do DJ</button>
@@ -1641,7 +1642,11 @@ let track=null;           // {kind,url,title,by,at,bpm}
 let audioEl=null,actx=null,analyser=null,fbuf=null,audioOK=false;
 const beatState={k:0,lastBeat:0,beats:0,intervals:[],bpmEst:0,free:true,short:0,long:0.2,quietT:0,armed:false,lastDrop:0,phase:0,bpm:0};
 let dropUntil=0,sceneIdx=0;
-function unlockAudio(){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();audioEl=new Audio();audioEl.preload='auto';const src=actx.createMediaElementSource(audioEl);analyser=actx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.5;src.connect(analyser);analyser.connect(actx.destination);fbuf=new Uint8Array(analyser.frequencyBinCount)}actx.resume();audioOK=true}catch(e){audioOK=false}}
+let VOL=.8;try{const v=parseFloat(localStorage.getItem('rmVol'));if(v>=0&&v<=1)VOL=v}catch(e){}window.VOL=VOL;
+function applyVol(){window.VOL=VOL;if(window.VGAIN)VGAIN.gain.value=VOL;if(window.embVolume)try{embVolume(VOL)}catch(e){}$('vol').value=Math.round(VOL*100);$('volIc').textContent=VOL<.01?'🔇':VOL<.5?'🔉':'🔊'}
+let volPrev=.8;$('vol').oninput=e=>{VOL=Math.max(0,Math.min(1,e.target.value/100));try{localStorage.setItem('rmVol',VOL)}catch(_){}applyVol()};
+$('volIc').onclick=()=>{if(VOL>.01){volPrev=VOL;VOL=0}else VOL=volPrev||.8;try{localStorage.setItem('rmVol',VOL)}catch(_){}applyVol()};setTimeout(applyVol,0);
+function unlockAudio(){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();audioEl=new Audio();audioEl.preload='auto';const src=actx.createMediaElementSource(audioEl);analyser=actx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.5;src.connect(analyser);window.VGAIN=actx.createGain();VGAIN.gain.value=VOL;analyser.connect(VGAIN);VGAIN.connect(actx.destination);fbuf=new Uint8Array(analyser.frequencyBinCount)}actx.resume();audioOK=true}catch(e){audioOK=false}}
 function syncedLink(T){const sec=Math.max(0,Math.floor((Date.now()-T.at)/1000));try{const u=new URL(T.url);if(/soundcloud/.test(u.hostname)){u.hash='t='+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}else{u.searchParams.set('t',sec+'s')}return u.href}catch(e){return T.url}}
 $('npLink').addEventListener('click',()=>{if(track&&track.kind==='link')$('npLink').href=syncedLink(track)});
 function songTime(){return trackElapsed()+(window.embDelta||0)}
