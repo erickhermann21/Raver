@@ -9,7 +9,7 @@ São duas contas gratuitas: o **Supabase** guarda login, músicas e a pista em t
 4. Abra `config.js` neste pacote e cole:
    - `SUPABASE_URL`: a Project URL
    - `SUPABASE_ANON_KEY`: a chave anon public (essa chave é feita pra ficar no site; nunca use a `service_role`)
-   - `ADMIN_EMAILS`: seu e-mail (você vira dono: nomeia DJs e VJs)
+   - Quem é admin vem da tabela `admins` do Supabase (o e-mail que você colocou no `supabase.sql`). Pra adicionar outro admin, rode no SQL Editor: `insert into public.admins(email) values ('email@dele.com');`
 5. Para testar rápido, em **Authentication > Sign In / Providers > Email** você pode desligar **Confirm email**. Deixe ligado quando abrir pra galera.
 
 ## 2. Hospedar o site

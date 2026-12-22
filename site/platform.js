@@ -36,7 +36,7 @@ function makeRoom(){const me='p'+Math.random().toString(36).slice(2,10);let stat
 const assets={async upload(file){const uid=session.user.id;const safe=file.name.replace(/[^\w.\-]+/g,'_').slice(-80);const path=uid+'/'+Date.now()+'_'+safe;
   const {error}=await sb.storage.from(C.BUCKET||'musicas').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(error)throw Object.assign(new Error(error.message||'Falha no envio'),{code:'upload_failed'});
   const {data}=sb.storage.from(C.BUCKET||'musicas').getPublicUrl(path);return{id:path,url:data.publicUrl,sizeBytes:file.size,contentType:file.type}}};
-const user={async id(){return session.user.id},async canEdit(){const e=(session.user.email||'').toLowerCase();return (C.ADMIN_EMAILS||[]).map(x=>x.toLowerCase()).includes(e)},email(){return session.user.email}};
+const user={async id(){return session.user.id},async canEdit(){try{const r=await sb.rpc('is_admin');if(!r.error)return r.data===true}catch(e){}const e=(session.user.email||'').toLowerCase();return (C.ADMIN_EMAILS||[]).map(x=>x.toLowerCase()).includes(e)},email(){return session.user.email}};
 let roomObj=null;
 window.claude={async use(name){if(!(await ready))return null;if(name==='db')return db;if(name==='user')return user;if(name==='assets')return assets;if(name==='room')return roomObj||(roomObj=makeRoom());return null}};
 })();

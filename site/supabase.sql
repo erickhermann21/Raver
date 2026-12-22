@@ -20,6 +20,9 @@ create or replace function public.in_list(doc text) returns boolean language sql
 $$ select coalesce((select (data->'ids') ? auth.uid()::text from public.docs where path=doc),false) $$;
 
 alter table public.docs enable row level security;
+grant select, insert, update, delete on public.docs to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.in_list(text) to authenticated;
 drop policy if exists "ler" on public.docs;
 create policy "ler" on public.docs for select to authenticated using (true);
 drop policy if exists "escrever" on public.docs;
