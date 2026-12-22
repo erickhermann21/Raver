@@ -141,6 +141,7 @@ body.phoneCam #hud>*:not(#joy),body.phoneCam #stageBtn,body.phoneCam #hudDrop,bo
 .pmBtns{display:flex;flex-direction:column;gap:8px}.pmBtns button{min-height:48px;font-size:16px}.pmBtns button.on{background:#2f6bff}.pmBtns button.ban{background:#7a1020}
 .ofl{display:flex;flex-direction:column;gap:6px;font-weight:600}#ofWhat{min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px;color:#fff}
 body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{border-color:#ffc94a!important;box-shadow:inset 0 0 0 1px rgba(255,201,74,.35)}#emotes button.adm small{color:#ffc94a}
+body:not(.sndTried) #btnSound:not(.hide){position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:transparent!important;opacity:0;z-index:60;display:block!important;cursor:pointer}
 #ofFx{display:flex;flex-wrap:wrap;gap:6px}#ofFx button{min-height:38px;padding:0 12px;border-radius:19px;font-size:14px;font-weight:600;background:rgba(255,255,255,.07)}#ofFx button.on{background:#7a3cff;border-color:#c3a6ff}
 #offerPop{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,90vw);background:linear-gradient(160deg,#1a0b33,#0b1e2a);border:1px solid #9a6bff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 0 40px rgba(154,107,255,.45)}
 #offerPop.hide{display:none}#offerPop .op-t{font-size:15px;opacity:.9}#opWhat{font:400 26px/1.15 Metamorphous,serif;color:#ffe27a;word-break:break-word}#offerPop .op-d{font-size:13px;opacity:.7}#offerPop .row{justify-content:center}#offerPop button{min-height:48px;flex:1;font-size:16px}#opYes{background:#19b36b}#opNo{background:#3a3550}
@@ -158,7 +159,7 @@ body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{bo
   <div id="top">
     <div id="np"><b id="npTitle">Silêncio na pista</b><span id="npSub">Aguardando um DJ escolher o som</span> <a id="npLink" class="hide" href="#" target="_blank" rel="noopener">Abrir som ↗</a></div>
     <div id="tools">
-      <button id="btnSound" class="hide">Ativar som</button>
+      <button id="btnSound" class="hide" aria-label="Toque em qualquer lugar para ativar o som">Ativar som</button>
       <button id="btnDJ" class="hide">Cabine do DJ</button>
       <button id="btnVJ" class="hide">Mesa do VJ</button>
       <button id="btnOwner" class="hide">Painel ADM</button>
@@ -1665,7 +1666,7 @@ function soundBtn(on){const b=document.getElementById('btnSound');if(b)b.classLi
 function embSetTitle(t){if(!t||!track)return;const el=document.getElementById('npTitle');if(el&&(!track.title||/^(Som|Link|YouTube)/i.test(track.title)))el.textContent=String(t).slice(0,80)}
 function embTitle(){try{const d=EMB.yt&&EMB.yt.getVideoData&&EMB.yt.getVideoData();if(d&&d.title)embSetTitle(d.title)}catch(e){}}
 function embUnmute(){try{if(EMB.kind==='yt'&&EMB.yt&&EMB.yt.unMute){EMB.yt.unMute();EMB.yt.setVolume(100);EMB.yt.playVideo();setTimeout(()=>{try{const m=EMB.yt.isMuted(),st=EMB.yt.getPlayerState();soundBtn(m||st!==1)}catch(e){}},600)}else if(EMB.kind==='sc'&&EMB.sc){EMB.sc.play()}}catch(e){}}
-for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,()=>{if(EMB.kind)embUnmute()},{passive:true});
+window.embUnmute=embUnmute;for(const ev of['pointerdown','keydown','touchend','click'])addEventListener(ev,()=>{if(EMB.kind)embUnmute()},{passive:true,capture:true});
 function embSync(){const e=trackElapsed();if(e<0)return;if(EMB.kind==='yt'&&EMB.yt&&EMB.yt.getCurrentTime){const c=EMB.yt.getCurrentTime();if(Math.abs(c-e)>.8){EMB.yt.seekTo(e,true);window.embDelta=0}if(EMB.yt.getPlayerState&&EMB.yt.getPlayerState()===2)EMB.yt.playVideo()}
   else if(EMB.kind==='sc'&&EMB.sc){EMB.sc.getPosition(p=>{if(Math.abs(p/1000-e)>.8){EMB.sc.seekTo(e*1000);window.embDelta=0}})}}
 setInterval(()=>{if(track&&track.kind==='link'&&EMB.kind)embSync()},4000);
@@ -1688,7 +1689,7 @@ setInterval(()=>syncAudio(false),4000);
 $('tapBtn').onclick=tap;$('tapLess').onclick=()=>{if(track){track.off=(track.off||0)-.02;saveGrid()}};$('tapMore').onclick=()=>{if(track){track.off=(track.off||0)+.02;saveGrid()}};
 $('tapHalf').onclick=()=>{if(track&&track.bpm){track.bpm=track.bpm/2;saveGrid()}};$('tapDouble').onclick=()=>{if(track&&track.bpm&&track.bpm*2<=260){track.bpm*=2;saveGrid()}};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='t'&&mode==='play'&&e.target.tagName!=='INPUT'&&track&&track.kind==='link'&&(amDJ||canEdit||track.by===myId))tap()});
-$('btnSound').onclick=()=>{unlockAudio();syncAudio(true)};
+$('btnSound').onclick=()=>{document.body.classList.add('sndTried');$('btnSound').classList.add('hide');unlockAudio();syncAudio(true);if(window.embUnmute)try{embUnmute()}catch(e){}};
 
 function analyse(now){
   const B=beatState;
