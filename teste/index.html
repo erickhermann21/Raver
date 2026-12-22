@@ -138,7 +138,7 @@ body.emoMin #emoTog{display:block}body.emoMin #emotes{display:none}
 #phoneFx .ph-flip{width:44px;height:44px;border-radius:50%;background:rgba(60,60,60,.8);display:grid;place-items:center}
 #phBack{position:fixed;z-index:6;top:calc(14px + env(safe-area-inset-top));left:14px;background:rgba(20,20,24,.75);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:22px;padding:0 16px;min-height:40px;font-weight:700;backdrop-filter:blur(8px)}
 body.phoneCam #hud>*:not(#joy),body.phoneCam #stageBtn,body.phoneCam #hudDrop,body.phoneCam #toast,body.phoneCam #bassfx{display:none!important}body.phoneCam #knob{opacity:0}
-.pmBtns{display:flex;flex-direction:column;gap:8px}.pmBtns button{min-height:48px;font-size:16px}.pmBtns button.on{background:#2f6bff}
+.pmBtns{display:flex;flex-direction:column;gap:8px}.pmBtns button{min-height:48px;font-size:16px}.pmBtns button.on{background:#2f6bff}.pmBtns button.ban{background:#7a1020}
 .ofl{display:flex;flex-direction:column;gap:6px;font-weight:600}#ofWhat{min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);padding:0 12px;font-size:16px;color:#fff}
 body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{border-color:#ffc94a!important;box-shadow:inset 0 0 0 1px rgba(255,201,74,.35)}#emotes button.adm small{color:#ffc94a}
 #ofFx{display:flex;flex-wrap:wrap;gap:6px}#ofFx button{min-height:38px;padding:0 12px;border-radius:19px;font-size:14px;font-weight:600;background:rgba(255,255,255,.07)}#ofFx button.on{background:#7a3cff;border-color:#c3a6ff}
@@ -161,7 +161,7 @@ body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{bo
       <button id="btnSound" class="hide">Ativar som</button>
       <button id="btnDJ" class="hide">Cabine do DJ</button>
       <button id="btnVJ" class="hide">Mesa do VJ</button>
-      <button id="btnOwner" class="hide">Equipe</button>
+      <button id="btnOwner" class="hide">Painel ADM</button>
       <button id="btnLook">Visual</button>
       <button id="btnCam">Câmera: Normal</button>
       <button id="btnObj">Objeto</button>
@@ -191,7 +191,7 @@ body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{bo
     <div class="ph-row"><i class="ph-thumb"></i><i class="ph-shut"><b></b></i><i class="ph-flip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 9a8 8 0 0 1 14.5-3M20 15a8 8 0 0 1-14.5 3"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg></i></div></div>
 </div>
 <button id="phBack" class="hide" aria-label="Próxima câmera">‹ Voltar</button>
-<div id="pMenu" class="modal hide"><div class="card"><h3 id="pmName"></h3><div class="pmBtns"><button id="pmDJ"></button><button id="pmVJ"></button><button id="pmOffer">🎁 Oferecer</button></div><div class="note" id="pmNote"></div><button id="pmClose">Fechar</button></div></div>
+<div id="pMenu" class="modal hide"><div class="card"><h3 id="pmName"></h3><div class="pmBtns"><button id="pmDJ"></button><button id="pmVJ"></button><button id="pmAdm"></button><button id="pmOffer">🎁 Oferecer</button><button id="pmBan" class="ban">🚫 Banir da festa</button></div><div class="note" id="pmNote"></div><button id="pmClose">Fechar</button></div></div>
 <div id="offerModal" class="modal hide"><div class="card"><h3>Oferecer para <span id="ofName"></span></h3>
   <label class="ofl">O que você oferece<input id="ofWhat" maxlength="60" placeholder="Ex.: um docinho" autocomplete="off"></label>
   <div class="ofl"><span>Efeitos ao aceitar</span><div id="ofFx"></div></div>
@@ -214,6 +214,8 @@ body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{bo
 .card .split>*{flex:1 1 140px}
 #dropBtn{background:#c8260f;border-color:#ff8a70;font-weight:800;min-height:56px;font-size:18px}
 .djrow{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.admcard{max-height:88vh;overflow:auto}.admrow{flex-wrap:wrap}.admrow>span{flex:1 1 100%;font-weight:700}.admrow .abtns{display:flex;gap:6px;flex-wrap:wrap}.admrow .abtns button{min-height:38px;padding:0 12px;font-size:14px}.admrow button.on{background:#2f6bff}.admrow button.ban{background:#7a1020}
+#bannedScreen{position:fixed;inset:0;z-index:100;background:#07040d;display:grid;place-items:center;text-align:center;color:#fff;padding:24px}#bannedScreen.hide{display:none}#bannedScreen h2{font:400 30px Metamorphous,serif;color:#ff5a7a}
 .err{color:#ff8a70;font-size:14px}
 </style>
 <div id="djModal" class="modal hide">
@@ -284,16 +286,18 @@ body:not(.isAdm) #emotes button.adm{display:none!important}#emotes button.adm{bo
   </div>
 </div>
 <div id="ownerModal" class="modal hide">
-  <div class="card">
-    <h3>DJs e VJs da festa</h3>
+  <div class="card admcard">
+    <h3>Painel ADM</h3>
     <div class="dayrow"><span>Horário da festa</span><button id="setNight">🌙 Noite</button><button id="setDay">☀️ Dia</button></div>
-    <div class="note">De dia não tem projeção nem lasers: o palco e a árvore ficam com a cor natural.</div>
-    <div class="note">DJs escolhem o som, VJs comandam a projeção do palco. Os dois ganham a roupa neon. Pessoas online agora:</div>
+    <div class="dayrow"><span>Pulso de todos</span><button id="pulseAllOff">Desligar</button><button id="pulseAllOn">Ligar</button></div>
+    <div class="note">Pessoas na festa. DJs escolhem o som, VJs comandam a projeção, ADMs têm este painel. Banir tira a pessoa da festa.</div>
     <div id="ownerList"></div>
+    <div id="banBox" class="hide"><div class="note"><b>Banidos</b></div><div id="banList"></div></div>
     <div class="note" id="ownerSaved"></div>
     <button id="ownerClose">Fechar</button>
   </div>
 </div>
+<div id="bannedScreen" class="hide"><div><h2>Você foi removido da festa</h2><p>Um administrador tirou você desta pista.</p></div></div>
 
 
 
@@ -782,7 +786,7 @@ const GROUNDS={fire:null,fireL:null,totems:[],signs:[]};
    const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.strokeStyle=TT[i][1];x.lineWidth=10;x.beginPath();x.arc(128,128,112,0,7);x.stroke();x.fillStyle=TT[i][1];x.textAlign='center';x.textBaseline='middle';x.font=(i?'150px':'54px "Metal Mania",')+' serif';x.fillText(TT[i][0],128,i?140:132);
    const d=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,side:THREE.DoubleSide,depthWrite:false}));d.position.y=4.9;g.add(d);
    for(let k=0;k<3;k++){const rb=new THREE.Mesh(new THREE.PlaneGeometry(.06,1.1),new THREE.MeshBasicMaterial({color:TT[(i+k+1)%5][1],side:THREE.DoubleSide}));rb.position.set(-.1+k*.1,3.9,0);g.add(rb)}
-   g.position.set(p[0],0,p[1]);g.userData={d,ph:i};scene.add(g);GROUNDS.totems.push(g)})}
+   g.position.set(p[0],0,p[1]);g.userData={d,ph:i};g.visible=false;GROUNDS.totems.push(g)})}
 
 // ---- VJ "filtro": psychedelic light mapped onto every character (world-space, follows the music)
 const CF={cfT:{value:0},cfI:{value:0},cfS:{value:0},cfA:{value:new THREE.Color(0xff2a8a)},cfB:{value:new THREE.Color(0x19e6ff)}};
@@ -1609,7 +1613,7 @@ try{const s=JSON.parse(localStorage.getItem('rave.char')||'null');if(s){cfg=clea
 let mode='intro';
 let user=null,db=null,room=null,assets=null,canEdit=false;
 const me={pos:new THREE.Vector3(0,0,10),rot:Math.PI,emote:'stomp',av:null,moving:false};
-let djIds=[],myId=null,amDJ=false,vjIds=[],amVJ=false;
+let djIds=[],myId=null,amDJ=false,vjIds=[],amVJ=false,isOwner=false,bannedIds=[],sceneCfg={},banned=false;
 const isCrew=id=>!!id&&(djIds.includes(id)||vjIds.includes(id));
 let vj={auto:true,scene:21,sceneB:12,mix:0,mode:0,pal:6,inten:1,speed:1,boost:0,lz:1,flt:1,fst:0,lzm:0,lzc:0,rnd:0,rndT:8,by:null};let deck='A';const fx={strobe:0,black:0,flash:0};let vjT=0,lastFxSeen=0;
 function rebuildMe(){if(me.av)scene.remove(me.av);me.av=buildAvatar(cfg,nick||'você',amDJ||amVJ);me.av.position.copy(me.pos);scene.add(me.av)}
@@ -1842,7 +1846,7 @@ function saveChar(){try{localStorage.setItem('rave.char',JSON.stringify({cfg,nic
 /* ---------- platform: user, db, room ---------- */
 const localId='l'+Math.random().toString(36).slice(2,10);
 function nameOf(uid){if(!uid)return'misterioso';if(uid===myId)return nick||'você';for(const p of (room?room.peers():[])){const id=p.by||p.presence?.uid;if(id===uid&&p.presence?.n)return String(p.presence.n).slice(0,16)}return'convidado'}
-function onlineIds(){const s=new Set([myId||localId]);if(room)for(const p of room.peers()){if(p.kind!=='viewer')continue;const id=p.by||(typeof p.presence?.uid==='string'?p.presence.uid:null);if(id&&p.presence&&p.presence.n)s.add(id)}return[...s].sort()}
+function onlineIds(){const s=new Set([myId||localId]);if(room)for(const p of room.peers()){if(p.kind!=='viewer')continue;const id=p.by||(typeof p.presence?.uid==='string'?p.presence.uid:null);if(id&&p.presence&&p.presence.n&&!bannedIds.includes(id))s.add(id)}return[...s].sort()}
 function hash(n){n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return(n^(n>>>15))>>>0}
 function currentChooser(){const ids=onlineIds();const djsOn=ids.filter(i=>djIds.includes(i));if(djsOn.length)return{list:djsOn,random:false};const slot=Math.floor(Date.now()/600000);return{list:[ids[hash(slot)%ids.length]],random:true,until:(slot+1)*600000}}
 const crLight=new THREE.PointLight(0xfff4ea,0,9,1.2);scene.add(crLight);
@@ -1856,21 +1860,22 @@ function updateDJButton(){const ch=currentChooser();const mine=ch.list.includes(
   const prev=updateDJButton.last;updateDJButton.last=mine;if(mine&&!prev&&mode==='play'&&ch.random)toast('A pista sorteou você: abra a Cabine do DJ e solte um som')}
 setInterval(updateDJButton,3000);
 
-function pushPresence(force){if(!room||mode!=='play')return;const now=performance.now();if(!force&&now-(pushPresence.t||0)<110)return;pushPresence.t=now;
+function pushPresence(force){if(!room||mode!=='play'||banned)return;const now=performance.now();if(!force&&now-(pushPresence.t||0)<110)return;pushPresence.t=now;
   room.presence({n:nick,c:cfg,p:[+me.pos.x.toFixed(2),+me.pos.z.toFixed(2)],r:+me.rot.toFixed(2),e:me.emote,m:me.moving?1:0,o:me.obj,stg:me.stg?1:0,st:me.sit?1:0,sm:me.smk|0,say:me.say||null,re:me.re||null,uid:myId||localId}).catch(()=>{})}
 
 let lastDropSeen=0;
 async function connect(){
   try{user=await claude.use('user')}catch(e){}
-  try{if(user){myId=await user.id();canEdit=!!(await user.canEdit())}}catch(e){}document.body.classList.toggle('isAdm',canEdit);
+  try{if(user){myId=await user.id();canEdit=!!(await user.canEdit())}}catch(e){}isOwner=canEdit;document.body.classList.toggle('isAdm',canEdit);
   if(!myId)myId=localId;
   if(canEdit)$('btnOwner').classList.remove('hide');
   try{db=await claude.use('db')}catch(e){}
   if(db){
     db.doc('data/users/'+myId+'/avatar').get().then(s=>{if(s.exists&&mode!=='play'){const d=s.data();cfg=cleanCfg(d.cfg);nick=String(d.nick||'').slice(0,16);$('nick').value=nick;rebuildMe();if(mode==='creator')renderOpts()}}).catch(()=>{});
     db.doc('config/djs').onSnapshot(s=>{const d=s.exists?s.data():{};djIds=Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];if(canEdit&&!connect.ownerAdded&&!(s.metadata&&s.metadata.fromCache)&&!djIds.includes(myId)){connect.ownerAdded=1;db.doc('config/djs').set({ids:[...djIds,myId]}).catch(()=>{})}const was=amDJ;amDJ=djIds.includes(myId);if(was!==amDJ){if(!amDJ&&!amVJ)cfg.neon=0;rebuildMe();if(mode==='creator')renderOpts();if(amDJ)toast('Você entrou na lista de DJs: roupas exclusivas liberadas')}for(const r of remotes.values())r.key='';renderOwner();updateDJButton()},()=>{});
-    db.doc('config/scene').onSnapshot(s=>{const d=s.exists?s.data():{};const v=d.day===true;if(v!==dayOn){dayOn=v;if(mode==='play')toast(v?'Amanheceu na festa ☀️':'Anoiteceu na festa 🌙')}renderDay()},()=>{});
-    db.doc('config/admins').onSnapshot(s=>{const d=s.exists?s.data():{};adminIds=Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];if(canEdit&&myId&&!connect.ownerAdm&&!(s.metadata&&s.metadata.fromCache)&&!adminIds.includes(myId)){connect.ownerAdm=1;db.doc('config/admins').set({ids:[...adminIds,myId]}).catch(()=>{})}},()=>{});
+    db.doc('config/scene').onSnapshot(s=>{const d=s.exists?s.data():{};sceneCfg=d&&typeof d==='object'?d:{};if(d.pt&&d.pt!==connect.pt){const first=!connect.pt;connect.pt=d.pt;if(d.pulse==='on'||d.pulse==='off'){setPulse(d.pulse==='on');if(!first&&mode==='play')toast(d.pulse==='on'?'Pulso ligado pelo ADM':'Pulso desligado pelo ADM')}}const v=d.day===true;if(v!==dayOn){dayOn=v;if(mode==='play')toast(v?'Amanheceu na festa ☀️':'Anoiteceu na festa 🌙')}renderDay()},()=>{});
+    db.doc('config/admins').onSnapshot(s=>{const d=s.exists?s.data():{};adminIds=Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];applyAdmin();renderOwner();if(isOwner&&myId&&!connect.ownerAdm&&!(s.metadata&&s.metadata.fromCache)&&!adminIds.includes(myId)){connect.ownerAdm=1;db.doc('config/admins').set({ids:[...adminIds,myId]}).catch(()=>{})}},()=>{});
+    db.doc('config/bans').onSnapshot(s=>{const d=s.exists?s.data():{};bannedIds=Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,200):[];if(d.names&&typeof d.names==='object')for(const k in d.names)if(!BANNAMES[k])BANNAMES[k]=String(d.names[k]).slice(0,16);applyBans();renderOwner()},()=>{});
     db.doc('config/vjs').onSnapshot(s=>{const d=s.exists?s.data():{};vjIds=Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];if(canEdit&&!connect.ownerVJ&&!(s.metadata&&s.metadata.fromCache)&&!vjIds.includes(myId)){connect.ownerVJ=1;db.doc('config/vjs').set({ids:[...vjIds,myId]}).catch(()=>{})}const was=amVJ;amVJ=vjIds.includes(myId);$('btnVJ').classList.toggle('hide',!amVJ);if(was!==amVJ){if(!amDJ&&!amVJ)cfg.neon=0;rebuildMe();if(mode==='creator')renderOpts();if(amVJ)toast('Você é VJ da festa: abra a Mesa do VJ')}for(const r of remotes.values())r.key='';renderOwner();renderPM()},()=>{});
     db.doc('stage/vj').onSnapshot(s=>{if(!s.exists)return;const d=s.data()||{};const num=(v,lo,hi,df)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):df};vj={auto:d.auto!==false,scene:Math.round(num(d.scene,0,VJ_SCENES.length-1,0)),sceneB:Math.round(num(d.sceneB,0,VJ_SCENES.length-1,12)),mix:num(d.mix,0,1,0),mode:Math.round(num(d.mode,0,VJ_MODES.length-1,0)),lz:d.lz===0?0:1,pal:Math.round(num(d.pal,0,VJ_PALS.length-1,0)),inten:num(d.inten,.3,2,1),speed:num(d.speed,.25,3,1),boost:d.boost?1:0,flt:Math.round(num(d.flt,0,2,1)),fst:Math.round(num(d.fst,0,CF_STY.length-1,0)),lzm:Math.round(num(d.lzm,0,LZ_MODES.length-1,0)),lzc:Math.round(num(d.lzc,0,LZ_COLS.length-1,0)),rnd:d.rnd?1:0,rndT:Math.round(num(d.rndT,2,60,8)),by:typeof d.by==='string'?d.by:null};renderVJ()},()=>{});
     watchSugs();
@@ -1878,7 +1883,7 @@ async function connect(){
   try{room=await claude.use('room')}catch(e){}
   if(room){
     room.onPeers(ch=>{for(const p of ch.left){const r=remotes.get(p.peer);if(r&&r.av)scene.remove(r.av);remotes.delete(p.peer)}
-      for(const p of [...ch.joined,...ch.updated]){if(p.sameTab||p.kind!=='viewer'||!p.presence||!p.presence.n)continue;try{remoteFor(p);onPeerOffer(p)}catch(e){console.error('peer',e);continue}
+      for(const p of [...ch.joined,...ch.updated]){if(p.sameTab||p.kind!=='viewer'||!p.presence||!p.presence.n)continue;if(bannedIds.includes(p.by||p.presence.uid)){const r=remotes.get(p.peer);if(r&&r.av)scene.remove(r.av);remotes.delete(p.peer);continue}try{remoteFor(p);onPeerOffer(p)}catch(e){console.error('peer',e);continue}
         const fxp=p.presence.fx;if(fxp&&typeof fxp==='object'){const at=+fxp.at,uid0=p.by||p.presence.uid;if(at>lastFxSeen&&Math.abs(Date.now()-at)<6000&&vjIds.includes(uid0)){lastFxSeen=at;applyFx(String(fxp.k))}}
         const d=+p.presence.drop;if(d&&d>lastDropSeen&&Math.abs(Date.now()-d)<6000){const uid=p.by||p.presence.uid;if(track&&uid===track.by||djIds.includes(uid)){lastDropSeen=d;triggerDrop()}}}
       $('count').textContent=(onlineIds().length)+' na pista';updateDJButton();renderOwner()},()=>{});
@@ -1970,9 +1975,9 @@ function pickPlayer(x,y){const rc=canvas.getBoundingClientRect();let best=null,b
     if(dd<tol){const cd=camera.position.distanceTo(p0);if(cd<bd){bd=cd;best=c}}}
   if(best)openPMenu(best)}
 function openPMenu(c){pmTarget=c;$('pmName').textContent=c.me?(nick||'você')+' (você)':nameOf(c.uid);renderPM();$('pmNote').textContent='';$('pMenu').classList.remove('hide')}
-function renderPM(){if(!pmTarget)return;const id=pmTarget.uid;const dj=djIds.includes(id),vj=vjIds.includes(id);$('pmDJ').textContent=dj?'🎧 Tirar de DJ':'🎧 Tornar DJ';$('pmVJ').textContent=vj?'🎨 Tirar de VJ':'🎨 Tornar VJ';$('pmDJ').classList.toggle('on',dj);$('pmVJ').classList.toggle('on',vj)}
+function renderPM(){if(!pmTarget)return;const id=pmTarget.uid;const dj=djIds.includes(id),vj=vjIds.includes(id);$('pmDJ').textContent=dj?'🎧 Tirar de DJ':'🎧 Tornar DJ';$('pmVJ').textContent=vj?'🎨 Tirar de VJ':'🎨 Tornar VJ';$('pmDJ').classList.toggle('on',dj);$('pmVJ').classList.toggle('on',vj);const ad=adminIds.includes(id),self=id===(myId||localId);$('pmAdm').textContent=ad?'⭐ Tirar ADM':'⭐ Tornar ADM';$('pmAdm').classList.toggle('on',ad);$('pmAdm').classList.toggle('hide',self);$('pmBan').classList.toggle('hide',self||ad)}
 async function pmToggle(list,docName,ids){if(!db){$('pmNote').textContent='Precisa do banco da página.';return}const id=pmTarget.uid;const next=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];try{await db.doc(docName).set({ids:next});$('pmNote').textContent='Salvo'}catch(e){$('pmNote').textContent='Não consegui salvar'}}
-$('pmDJ').onclick=()=>pmToggle('dj','config/djs',djIds);$('pmVJ').onclick=()=>pmToggle('vj','config/vjs',vjIds);
+$('pmDJ').onclick=()=>pmToggle('dj','config/djs',djIds);$('pmAdm').onclick=()=>admToggle('config/admins',adminIds,pmTarget.uid).then(renderPM);$('pmBan').onclick=()=>{if(confirm('Banir '+nameOf(pmTarget.uid)+' da festa?')){admToggle('config/bans',bannedIds,pmTarget.uid,true);$('pMenu').classList.add('hide')}};$('pmVJ').onclick=()=>pmToggle('vj','config/vjs',vjIds);
 $('pmClose').onclick=()=>$('pMenu').classList.add('hide');$('pMenu').onclick=e=>{if(e.target.id==='pMenu')$('pMenu').classList.add('hide')};
 $('pmOffer').onclick=()=>{$('pMenu').classList.add('hide');$('ofName').textContent=$('pmName').textContent;$('ofNote').textContent='';$('offerModal').classList.remove('hide');setTimeout(()=>$('ofWhat').focus(),50)};
 $('ofDur').oninput=e=>$('ofDurV').textContent=e.target.value;
@@ -2059,17 +2064,30 @@ function renderMain(t,kq){const I=updTrip(t,kq);if(I<=.003||(TRIP.fx.size===1&&T
   TQ.copy.map=R.b.texture;TQ.quad.material=TQ.copy;renderer.setRenderTarget(null);renderer.render(TQ.scene,TQ.cam);const tmpR=R.a;R.a=R.b;R.b=tmpR}
 
 /* owner: pick DJs */
-$('btnOwner').onclick=()=>{renderOwner();renderDay();$('ownerModal').classList.remove('hide')};
+$('btnOwner').onclick=()=>{$('ownerModal').classList.remove('hide');renderOwner();renderDay()};setInterval(renderOwner,3000);
 $('ownerClose').onclick=()=>$('ownerModal').classList.add('hide');
 function renderDay(){$('setDay').classList.toggle('on',dayOn);$('setNight').classList.toggle('on',!dayOn)}
-async function setDayMode(v){if(!db){$('ownerSaved').textContent='Precisa do banco da página pra trocar dia e noite.';return}try{await db.doc('config/scene').set({day:!!v,at:Date.now()});$('ownerSaved').textContent=v?'Agora é dia na festa':'Agora é noite na festa'}catch(e){$('ownerSaved').textContent='Não consegui trocar (só administradores podem)'}}
+async function setDayMode(v){if(!db){$('ownerSaved').textContent='Precisa do banco da página pra trocar dia e noite.';return}try{await db.doc('config/scene').set(Object.assign({},sceneCfg,{day:!!v,at:Date.now()}));$('ownerSaved').textContent=v?'Agora é dia na festa':'Agora é noite na festa'}catch(e){$('ownerSaved').textContent='Não consegui trocar (só administradores podem)'}}
 $('setDay').onclick=()=>setDayMode(true);$('setNight').onclick=()=>setDayMode(false);
-function renderOwner(){if($('ownerModal').classList.contains('hide'))return;const L=$('ownerList');L.textContent='';const ids=new Set(onlineIds());for(const id of djIds)ids.add(id);for(const id of vjIds)ids.add(id);
-  for(const id of ids){const row=document.createElement('div');row.className='djrow';const s=document.createElement('span');s.textContent=nameOf(id)+(id===myId?' (você)':'')+(onlineIds().includes(id)?'':' · offline');const b=document.createElement('button');const on=djIds.includes(id);b.textContent=on?'É DJ':'Tornar DJ';if(on)b.style.background='#c8260f';
-    b.onclick=async()=>{const next=on?djIds.filter(x=>x!==id):[...djIds,id];try{await db.doc('config/djs').set({ids:next});$('ownerSaved').textContent='Lista salva'}catch(e){$('ownerSaved').textContent='Não consegui salvar a lista'}};const v=document.createElement('button');const onV=vjIds.includes(id);v.textContent=onV?'É VJ':'Tornar VJ';if(onV)v.style.background='#2f6bff';
-    v.onclick=async()=>{const next=onV?vjIds.filter(x=>x!==id):[...vjIds,id];try{await db.doc('config/vjs').set({ids:next});$('ownerSaved').textContent='Lista salva'}catch(e){$('ownerSaved').textContent='Não consegui salvar a lista'}};
-    const bx=document.createElement('span');bx.style.display='flex';bx.style.gap='6px';bx.append(b,v);row.append(s,bx);L.append(row)}
-  if(!db)$('ownerSaved').textContent='A lista de DJs precisa do banco da página, indisponível agora.'}
+function renderOwner(){if($('ownerModal').classList.contains('hide'))return;renderDay();const L=$('ownerList');L.textContent='';const on=onlineIds();const ids=new Set(on);for(const id of [...djIds,...vjIds,...adminIds])ids.add(id);for(const id of bannedIds)ids.delete(id);
+  const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;return b};
+  for(const id of ids){const row=document.createElement('div');row.className='djrow admrow';const sp=document.createElement('span');sp.textContent=nameOf(id)+(id===myId?' (você)':'')+(on.includes(id)?'':' · offline');
+    const bx=document.createElement('div');bx.className='abtns';const dj=djIds.includes(id),vjx=vjIds.includes(id),ad=adminIds.includes(id);
+    bx.append(mk(dj?'🎧 DJ ✓':'🎧 DJ',dj?'on':'',()=>admToggle('config/djs',djIds,id)),mk(vjx?'🎨 VJ ✓':'🎨 VJ',vjx?'on':'',()=>admToggle('config/vjs',vjIds,id)));
+    if(id!==myId){bx.append(mk(ad?'⭐ ADM ✓':'⭐ ADM',ad?'on':'',()=>admToggle('config/admins',adminIds,id)));if(!ad)bx.append(mk('🚫 Banir','ban',()=>{if(confirm('Banir '+nameOf(id)+' da festa?'))admToggle('config/bans',bannedIds,id,true)}))}
+    row.append(sp,bx);L.append(row)}
+  const BL=$('banList');BL.textContent='';$('banBox').classList.toggle('hide',!bannedIds.length);for(const id of bannedIds){const row=document.createElement('div');row.className='djrow';const sp=document.createElement('span');sp.textContent=(BANNAMES[id]||'convidado');row.append(sp,mk('Desbanir','',()=>admToggle('config/bans',bannedIds,id,true)));BL.append(row)}
+  if(!db)$('ownerSaved').textContent='O painel precisa do banco da página, indisponível agora.'}
+const BANNAMES={};
+async function admToggle(doc,list,id,isBan){if(!db)return;const has=list.includes(id);const next=has?list.filter(x=>x!==id):[...list,id];const data={ids:next.slice(0,200)};
+  if(isBan){if(!has)BANNAMES[id]=nameOf(id);data.names=Object.fromEntries(next.map(x=>[x,String(BANNAMES[x]||'convidado').slice(0,16)]))}
+  try{await db.doc(doc).set(data);$('ownerSaved').textContent='Salvo'}catch(e){$('ownerSaved').textContent='Não consegui salvar (só ADMs podem)'}}
+async function setPulseAll(v){if(!db)return;try{await db.doc('config/scene').set(Object.assign({},sceneCfg,{pulse:v?'on':'off',pt:Date.now()}));$('ownerSaved').textContent=v?'Pulso ligado pra todos':'Pulso desligado pra todos'}catch(e){$('ownerSaved').textContent='Não consegui trocar (só ADMs podem)'}}
+$('pulseAllOn').onclick=()=>setPulseAll(true);$('pulseAllOff').onclick=()=>setPulseAll(false);
+function setPulse(v){pulseOn=!!v;$('btnPulse').textContent='Pulso: '+(pulseOn?'on':'off');if(!pulseOn){canvas.style.transform='';bassEl.style.opacity=0}}
+function applyAdmin(){const was=canEdit;canEdit=isOwner||(!!myId&&adminIds.includes(myId));document.body.classList.toggle('isAdm',canEdit);$('btnOwner').classList.toggle('hide',!canEdit);if(was!==canEdit&&mode==='play')toast(canEdit?'Agora você é ADM ⭐':'Você não é mais ADM');if(!canEdit)$('ownerModal').classList.add('hide')}
+function applyBans(){const me2=myId||localId;const b=!isOwner&&bannedIds.includes(me2);if(b&&!banned){banned=true;$('bannedScreen').classList.remove('hide');mode='banned';try{audioEl&&audioEl.pause()}catch(e){}}
+  for(const [k,r] of remotes)if(bannedIds.includes(r.uid)){if(r.av)scene.remove(r.av);remotes.delete(k)}}
 
 /* ---------- objects in hand ---------- */
 const PROPS=['Mãos livres','Garrafa d’água','Bastão neon','Leque','Copo','Ingresso','Celular filmando'];
@@ -2170,7 +2188,7 @@ function watchSugs(){if(!db)return;try{db.collection('queue').orderBy('at').limi
 
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();const bassEl=$('bassfx');let pulseOn=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('btnPulse').textContent='Pulso: '+(pulseOn?'on':'off');$('btnPulse').onclick=()=>{pulseOn=!pulseOn;$('btnPulse').textContent='Pulso: '+(pulseOn?'on':'off');if(!pulseOn){canvas.style.transform='';bassEl.style.opacity=0}};const camTgt=new THREE.Vector3(0,1,10);const tmp=new THREE.Vector3();
+$('btnPulse').textContent='Pulso: '+(pulseOn?'on':'off');$('btnPulse').onclick=()=>setPulse(!pulseOn);const camTgt=new THREE.Vector3(0,1,10);const tmp=new THREE.Vector3();
 function step(){
   let dt=Math.min(.05,clock.getDelta());const t=clock.elapsedTime,now=performance.now();dt*=1-.72*TRIP.slow;
   analyse(now);const B=beatState;const dropping=Date.now()<dropUntil;
