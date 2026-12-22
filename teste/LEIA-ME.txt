@@ -1,0 +1,11 @@
+RAVE MULTIVERSO · MODO TESTE (sem login e sem servidor)
+
+1. Descompacte este zip.
+2. Entre em https://app.netlify.com/drop e arraste a pasta inteira (a que tem index.html e assets).
+3. Abra o endereço que aparecer. Sem conta, a Netlify protege o site com uma senha temporária (mostrada na tela) e apaga em 1 hora; crie uma conta grátis lá se quiser manter.
+
+No modo teste:
+- Você é dono, DJ e VJ.
+- Música: cole um link do YouTube ou SoundCloud (toca no player do canto) ou escolha um MP3/MP4 do seu aparelho (toca só pra você).
+- Abrindo o site em duas abas do mesmo navegador, os dois bonecos aparecem na mesma pista.
+- Pra jogar com outras pessoas, em aparelhos diferentes, use a versão completa (rave-multiverso-site.zip, com Supabase).

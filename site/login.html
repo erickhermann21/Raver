@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rave Multiverso · Entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Metal+Mania&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060c;--ink:#eef0ff;--dim:#9aa0c8;--line:rgba(157,182,255,.25)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+body{display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 30% 80%,rgba(47,107,255,.35),transparent 55%),radial-gradient(ellipse at 75% 15%,rgba(255,42,138,.3),transparent 50%),radial-gradient(ellipse at 50% 50%,rgba(57,255,106,.08),transparent 60%),var(--bg);overflow:hidden}
+.ring{position:fixed;inset:-30vmax;background:conic-gradient(from 0deg,#ff2a8a22,#19e6ff22,#39ff6a22,#ffd21a22,#ff2a8a22);animation:spin 40s linear infinite;filter:blur(40px);z-index:-1}@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+.card{width:min(400px,100%);background:rgba(10,12,26,.78);border:1px solid var(--line);border-radius:22px;padding:26px 22px;backdrop-filter:blur(12px)}
+h1{font-family:"Metal Mania",serif;font-weight:400;font-size:44px;line-height:1;margin:0 0 4px;text-align:center;background:linear-gradient(90deg,#39ff6a,#19e6ff,#ff2a8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--dim);margin:0 0 18px;font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.05);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--dim);font:700 15px Manrope,sans-serif;cursor:pointer}.tabs button.on{background:#eef0ff;color:#0a0c18}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);padding:0 14px;font-size:16px}
+input:focus{outline:2px solid #19e6ff;outline-offset:1px}
+.go{width:100%;min-height:52px;margin-top:18px;border:0;border-radius:999px;font:800 17px Manrope,sans-serif;color:#fff;background:linear-gradient(90deg,#1d3fd1,#c8260f);cursor:pointer;box-shadow:0 0 28px rgba(47,107,255,.45)}
+.go:disabled{opacity:.6;cursor:wait}
+.msg{min-height:22px;margin-top:10px;font-size:14px;color:#ffb39e}.msg.ok{color:#9dffb8}
+.link{background:none;border:0;color:#9db6ff;font:600 14px Manrope,sans-serif;cursor:pointer;padding:8px 0;display:block;margin:6px auto 0}
+.hide{display:none}
+</style></head><body><div class="ring" aria-hidden="true"></div>
+<main class="card">
+  <h1>Rave Multiverso</h1><p class="sub">A pista não para. Entra e cola com a galera.</p>
+  <div class="tabs" role="tablist"><button id="tIn" class="on" role="tab" aria-selected="true">Entrar</button><button id="tUp" role="tab" aria-selected="false">Criar conta</button></div>
+  <form id="f" novalidate>
+    <div id="nickBox" class="hide"><label for="nick">Teu nome na pista</label><input id="nick" maxlength="16" autocomplete="nickname"></div>
+    <label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required>
+    <label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password" minlength="8" required>
+    <button class="go" id="go" type="submit">Entrar na festa</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+  <button class="link" id="forgot">Esqueci a senha</button>
+</main>
+<script src="config.js"></script><script src="vendor/supabase.js"></script>
+<script>
+const C=window.RAVE_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);let up=false;const $=id=>document.getElementById(id);
+sb.auth.getSession().then(({data})=>{if(data.session)location.replace('index.html')});
+function mode(u){up=u;$('tIn').classList.toggle('on',!u);$('tUp').classList.toggle('on',u);$('tIn').setAttribute('aria-selected',!u);$('tUp').setAttribute('aria-selected',u);$('nickBox').classList.toggle('hide',!u);$('go').textContent=u?'Criar conta e entrar':'Entrar na festa';$('pass').autocomplete=u?'new-password':'current-password';$('msg').textContent=''}
+$('tIn').onclick=()=>mode(false);$('tUp').onclick=()=>mode(true);
+const say=(t,ok)=>{$('msg').textContent=t;$('msg').classList.toggle('ok',!!ok)};
+$('f').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('pass').value;if(!/^\S+@\S+\.\S+$/.test(email))return say('Confere o e-mail.');if(password.length<8)return say('A senha precisa de pelo menos 8 caracteres.');
+  $('go').disabled=true;say(up?'Criando tua conta…':'Entrando…',true);
+  try{if(up){const nick=$('nick').value.trim().slice(0,16);const {data,error}=await sb.auth.signUp({email,password,options:{data:{nick},emailRedirectTo:location.href.replace(/login\.html.*$/,'index.html')}});if(error)throw error;
+      if(nick)try{localStorage.setItem('rave.nick',nick)}catch(_){}
+      if(!data.session){say('Conta criada! Abre o e-mail de confirmação e depois entra aqui.',true);mode(false);return}}
+    else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+    location.replace('index.html')}
+  catch(err){const m=String(err.message||'');say(/Invalid login/i.test(m)?'E-mail ou senha não batem.':/confirm/i.test(m)?'Confirma teu e-mail antes de entrar.':/registered|exists/i.test(m)?'Esse e-mail já tem conta. Usa a aba Entrar.':'Não deu certo: '+m)}
+  finally{$('go').disabled=false}};
+$('forgot').onclick=async()=>{const email=$('email').value.trim();if(!/^\S+@\S+\.\S+$/.test(email))return say('Escreve teu e-mail acima e toca de novo.');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.replace(/login\.html.*$/,'reset.html')});say(error?'Não consegui enviar: '+error.message:'Mandamos um link pra trocar a senha no teu e-mail.',!error)};
+</script></body></html>
