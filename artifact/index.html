@@ -1096,8 +1096,10 @@ function poseRig(av,e,ph,bt,mv,t,dt){
   const clip=!mv&&CLIPOF[e]&&R.acts[CLIPOF[e]]?CLIPOF[e]:null;const want=mv?'Walk':clip||(e==='__sit'&&R.acts.Sit?'Sit':'Idle');
   if(R.curName!==want&&R.acts[want]){const nx=R.acts[want];nx.reset().play();if(R.cur&&R.cur!==nx)R.cur.crossFadeTo(nx,.3,false);R.cur=nx;R.curName=want}
   // procedural dances and Parado sit on a frozen idle frame, so the idle clip's own weight shifts and looking around don't play underneath
-  if(R.acts&&R.acts.Idle){const base=!mv&&!clip&&want==='Idle';R.acts.Idle.paused=base;if(base)R.acts.Idle.time=0}
   if(R.mixer)R.mixer.update(dt);else for(const [b,q] of R.rest)b.quaternion.copy(q);
+  // (the mixer skips bones whose value didn't change, so the still pose is written by hand every frame)
+  if(R.acts&&R.acts.Idle&&!mv&&!clip&&want==='Idle'){if(!R.idleSnap){R.idleSnap=[];for(const tr of R.acts.Idle.getClip().tracks){const pn=THREE.PropertyBinding.parseTrackName(tr.name);const bn=R.root.getObjectByName(pn.nodeName);if(!bn||!bn.isBone)continue;if(pn.propertyName==='quaternion')R.idleSnap.push([bn,0,new THREE.Quaternion().fromArray(tr.values,0)]);else if(pn.propertyName==='position')R.idleSnap.push([bn,1,new THREE.Vector3().fromArray(tr.values,0)])}}
+    const w=Math.min(1,R.acts.Idle.getEffectiveWeight());for(const [bn,k,v] of R.idleSnap){if(k===0)bn.quaternion.slerp(v,w);else bn.position.lerp(v,w)}}
   // the head follows the chest: drop the clips' own neck and head turns (the looking to the sides)
   if(R.mixer&&R.rest){if(!R.restM)R.restM=new Map(R.rest);for(const k of ['neck','head']){const bn=B[k],q=bn&&R.restM.get(bn);if(q)bn.quaternion.copy(q)}}
   R.root.position.set(0,Y0,0);R.root.rotation.y=0;
