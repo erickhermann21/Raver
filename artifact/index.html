@@ -1116,6 +1116,9 @@ function poseX(av,e,ph,bt,mv,t,dt,sit,sm,drop,k){const s=sit&&!mv;pose(av,s?'__s
 // rotate a bone about an axis given in the character's own frame (x = its left, y = up, z = forward)
 const _q=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_bq=new THREE.Quaternion(),_aq=new THREE.Quaternion(),_ax=new THREE.Vector3();
 function turn(av,bone,x,y,z,ang){if(!bone||!ang)return;av.getWorldQuaternion(_aq);_ax.set(x,y,z).applyQuaternion(_aq);_q.setFromAxisAngle(_ax,ang);bone.getWorldQuaternion(_bq);bone.parent.getWorldQuaternion(_pq);_bq.premultiply(_q);bone.quaternion.copy(_pq.invert().multiply(_bq));bone.updateMatrixWorld(true)}
+// point a bone at its child along a direction given in the character's own frame
+const _a0=new THREE.Vector3(),_a1=new THREE.Vector3(),_a2=new THREE.Vector3(),_aiq=new THREE.Quaternion();
+function aim(av,bone,child,x,y,z){if(!bone||!child)return;bone.getWorldPosition(_a0);child.getWorldPosition(_a1);av.getWorldQuaternion(_aiq);_a1.sub(_a0).applyQuaternion(_aiq.invert()).normalize();_a2.set(x,y,z).normalize();const an=_a1.angleTo(_a2);_a1.cross(_a2);if(_a1.lengthSq()<1e-10)return;_a1.normalize();turn(av,bone,_a1.x,_a1.y,_a1.z,an)}
 function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their pose and slide while walking
   const R=av.userData.rig,B=R.bones;const s=Math.sin(ph*Math.PI*2),b=Math.abs(Math.sin(ph*Math.PI));const snap=()=>{R.snapR=[B.uar,B.lar,B.wr].map(x=>x?x.quaternion.clone():null)};
   let Y0=R.y0||0;if(!R.s0)R.s0=R.root.scale.clone();R.root.scale.copy(R.s0);
@@ -1166,6 +1169,13 @@ function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their po
     T('ual',1,0,0,-f*.7);T('lal',1,0,0,-1.2);T('uar',1,0,0,f*.7);T('lar',1,0,0,-1.2)}
   else if(e==='rebolado'){const a=t*4.2;R.root.position.x=Math.cos(a)*.05;R.root.position.y=Y0-.09;T('hips',0,0,1,Math.cos(a)*.16);T('hips',1,0,0,Math.sin(a)*.12);T('chest',0,0,1,-Math.cos(a)*.18);T('chest',1,0,0,.12);
     T('ull',1,0,0,-.45);T('lll',1,0,0,.8);T('ulr',1,0,0,-.45);T('llr',1,0,0,.8);T('ull',0,0,1,.12);T('ulr',0,0,1,-.12);T('ual',1,0,0,-.5);T('ual',0,0,1,-.15);T('lal',1,0,0,-.4);T('uar',1,0,0,-.5);T('uar',0,0,1,.15);T('lar',1,0,0,-.4)}
+  else if(e==='pisada'){// circle stomp: one hop per beat landing on the beat, knees alternate, fists rise to the chest in the air; the last beats of each 8 clap on the landing
+    const l=bt%2===0,h=b,w=Math.sin((bt+ph)*Math.PI),p8=bt%8+ph,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},c=sm(p8-5)*(1-sm(p8-7)),mx=(p,q)=>p+(q-p)*c;
+    R.root.position.y=Y0-.05+h*.13;R.root.position.x=w*.05;T('chest',1,0,0,.3-h*.1);T('chest',0,1,0,w*.16);T('head',1,0,0,-.12+(1-h)*.2);
+    T(l?'ull':'ulr',1,0,0,-.35-h*.75);T(l?'lll':'llr',1,0,0,.65+h*.8);T(l?'ulr':'ull',1,0,0,-.35+h*.25);T(l?'llr':'lll',1,0,0,.65-h*.3);
+    // arms are aimed at fixed directions so both sides match whatever the idle pose is: [landing, air, clap landing, clap air]
+    const D=(a,p,q,r)=>a.map((v,k)=>mx(v+(p[k]-v)*h,q[k]+(r[k]-q[k])*h)),U=D([.3,-.93,-.12],[.62,-.72,-.1],[.12,-.86,.42],[.4,-.8,.3]),F=D([-.35,-.2,.9],[-.72,.3,.62],[-.8,.12,.58],[-.25,.15,.95]);
+    for(const [ua,la,wa,sd] of [['ual','lal','wl',1],['uar','lar','wr',-1]]){aim(av,B[ua],B[la],sd*U[0],U[1],U[2]);aim(av,B[la],B[wa],sd*F[0],F[1],F[2])}}
   else if(e==='jamal'){const l=bt%2===0,w=Math.sin((bt+ph)*Math.PI);R.root.position.y=Y0-.08+b*.1;R.root.position.x=w*.18;
     T('chest',1,0,0,-.18);T('chest',0,1,0,w*.25);T('head',1,0,0,b*.25-.1);T('head',0,0,1,-w*.12);
     T(l?'ull':'ulr',1,0,0,-1.1*b);T(l?'lll':'llr',1,0,0,1.6*b);T(l?'ulr':'ull',1,0,0,.12);T(l?'llr':'lll',1,0,0,.3);
@@ -1603,7 +1613,7 @@ function surfacePrint(body,front,cy,cz,S){const geo=body.geometry,N=geo.attribut
 
 /* dance poses: e = emote id, ph = beat phase 0..1, bt = beat count, mv = moving */
 const GLIDE={tpose:1,largo:1,estica:1};const _sv=new THREE.Vector3();const ADM_EMOTES=[['jamal','Passinho do Jamal'],['tpose','T-pose'],['largo','Esticar pros lados'],['estica','Esticar pra cima']];
-const EMOTES=[['parado','Parado'],['frita','Fritação'],['stomp','Stomp'],['maos','Mãos pro alto'],['onda','Onda'],['bang','Headbang'],['forro','Forró'],['passinho','Passinho'],['shuffle','Shuffle'],['rebolado','Rebolado'],['xama','Xamã'],['pogo','Pogo'],['robo','Robô'],['giro','Giro'],['pulo','Pulo'],['boom','Boom'],['bracos','Braços'],['comemora','Comemorar'],['soco','Soco no ar'],['pulinho','Pulinho'],['ousada','Ousada']];
+const EMOTES=[['parado','Parado'],['frita','Fritação'],['stomp','Stomp'],['maos','Mãos pro alto'],['onda','Onda'],['bang','Headbang'],['forro','Forró'],['passinho','Passinho'],['shuffle','Shuffle'],['rebolado','Rebolado'],['xama','Xamã'],['pogo','Pogo'],['robo','Robô'],['giro','Giro'],['pulo','Pulo'],['boom','Boom'],['bracos','Braços'],['comemora','Comemorar'],['soco','Soco no ar'],['pulinho','Pulinho'],['ousada','Ousada'],['pisada','Pisada']];
 const CLIPFB={groove:'stomp',bass:'stomp',boom:'pogo',noite:'frita',hiphop:'passinho',bracos:'shuffle',comemora:'maos',soco:'maos',pulinho:'pulo',engracada:'robo',gangnam:'forro',raio:'frita',vibe:'rebolado',cristal:'xama',ousada:'rebolado',sacode:'rebolado'};
 function pose(av,e,ph,bt,mv,t,dt){
   if(av.userData.rig){poseRig(av,e,ph,bt,mv,t,dt);return}
@@ -1615,6 +1625,7 @@ function pose(av,e,ph,bt,mv,t,dt){
   else if(e==='parado'){hy=.95;al=[0,0,.12];ar=[0,0,-.12];nx=Math.pow(b,1.6)*.1}
   else if(e==='tpose'){hy=.95;al=[0,0,1.57];ar=[0,0,-1.57]}
   else if(e==='jamal'||e==='largo'||e==='estica'){hy=.9+b*.06;ll=-b*.5;al=[-.8,0,.4];ar=[-.8,0,-.4];nx=b*.2}
+  else if(e==='pisada'){const l=bt%2===0;hy=.9+b*.12;ll=l?-b*.9:-.1;lr=l?-.1:-b*.9;al=[-.5-b*.5,0,.2+b*.3];ar=[-.5-b*.5,0,-.2-b*.3];cx=.28-b*.1;nx=(1-b)*.2}
   else if(e==='maos'){hy=.92+b*.04;al=[0,0,2.7+s*.2];ar=[0,0,-2.7+s*.2];nx=-.15+b*.15}
   else if(e==='bang'){hy=.92;cx=.25+b*.25;nx=-.25+b*.75;al=[-.4,0,.25];ar=[-.4,0,-.25];ll=-.15;lr=-.15}
   else if(e==='giro'){ry=(t*3)%(Math.PI*2);al=[0,0,1.4];ar=[0,0,-1.4];hy=.93+b*.04}
@@ -1729,7 +1740,7 @@ canvas.addEventListener('pointerup',()=>look.id=null);canvas.addEventListener('p
 canvas.addEventListener('wheel',e=>{camDist=Math.max(3,Math.min(14,camDist+e.deltaY*.01))},{passive:true});
 $('btnLook').onclick=()=>{mode='creator';creatorSpot();showCreator()};
 
-const ICON={jamal:[60,20,30,1,6],tpose:[90,90,0,0,0],largo:[75,75,14,0,0],estica:[150,150,4,0,0],parado:[12,12,6,0,4],frita:[70,60,18,1,8],stomp:[40,40,8,1,0],maos:[165,165,10,0,0],onda:[110,110,10,0,0],bang:[30,30,12,1,14],forro:[100,50,14,1,0],passinho:[60,55,26,1,6],shuffle:[70,-60,22,1,0],rebolado:[30,30,20,1,0],xama:[140,140,10,0,0],pogo:[150,130,6,0,0],robo:[90,-90,10,0,0],giro:[95,95,8,0,0],pulo:[120,120,18,1,0],groove:[50,40,14,1,4],noite:[80,30,16,1,6],sacode:[60,60,20,1,0],hiphop:[70,20,24,1,4],raio:[150,40,14,1,0],bass:[45,45,10,1,8],boom:[130,60,12,0,0],bracos:[100,100,16,1,0],comemora:[160,160,10,0,0],soco:[170,30,10,0,0],pulinho:[110,110,20,1,0],engracada:[90,30,26,1,6],gangnam:[60,80,20,1,0],vibe:[40,70,16,1,6],cristal:[120,60,12,0,0],ousada:[30,140,18,1,4]};
+const ICON={pisada:[55,55,22,1,8],jamal:[60,20,30,1,6],tpose:[90,90,0,0,0],largo:[75,75,14,0,0],estica:[150,150,4,0,0],parado:[12,12,6,0,4],frita:[70,60,18,1,8],stomp:[40,40,8,1,0],maos:[165,165,10,0,0],onda:[110,110,10,0,0],bang:[30,30,12,1,14],forro:[100,50,14,1,0],passinho:[60,55,26,1,6],shuffle:[70,-60,22,1,0],rebolado:[30,30,20,1,0],xama:[140,140,10,0,0],pogo:[150,130,6,0,0],robo:[90,-90,10,0,0],giro:[95,95,8,0,0],pulo:[120,120,18,1,0],groove:[50,40,14,1,4],noite:[80,30,16,1,6],sacode:[60,60,20,1,0],hiphop:[70,20,24,1,4],raio:[150,40,14,1,0],bass:[45,45,10,1,8],boom:[130,60,12,0,0],bracos:[100,100,16,1,0],comemora:[160,160,10,0,0],soco:[170,30,10,0,0],pulinho:[110,110,20,1,0],engracada:[90,30,26,1,6],gangnam:[60,80,20,1,0],vibe:[40,70,16,1,6],cristal:[120,60,12,0,0],ousada:[30,140,18,1,4]};
 function poseIcon(k){const [al,ar,lg,kn,ln]=ICON[k]||[30,30,10,0,0];const rad=a=>a*Math.PI/180;const sx=14,sy=12,hx=14+ln*.15,hy=23;
   const arm=(a,sd)=>{const ex=sx+sd*Math.sin(rad(a))*5,ey=sy+Math.cos(rad(a))*5,hx2=ex+sd*Math.sin(rad(a+(a>0?25:-25)))*5,hy2=ey+Math.cos(rad(a+(a>0?25:-25)))*5;return`M${sx} ${sy}L${ex.toFixed(1)} ${ey.toFixed(1)}L${hx2.toFixed(1)} ${hy2.toFixed(1)}`};
   const leg=sd=>{const kx=hx+sd*Math.sin(rad(lg))*5+(kn?sd*1.5:0),ky=hy+5.5,fx=hx+sd*Math.sin(rad(lg))*9,fy=hy+11;return`M${hx} ${hy}L${kx.toFixed(1)} ${ky}L${fx.toFixed(1)} ${fy}`};
