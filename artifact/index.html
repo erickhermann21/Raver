@@ -1194,12 +1194,13 @@ function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their po
   else if(e==='pisada'){// zikr, the Chechen Sufi ring ("Muslim style techno"): crouched, quick stamping steps going round the ring, a knee lifts on every beat,
     // fists hang low in front of the hips and swing with the steps, the chest leans in and the head nods on each stamp
     const l=bt%2===0,h=b,s=Math.sin((bt+ph)*Math.PI),k=Math.sin(ph*Math.PI);
-    R.root.position.y=Y0-.08+h*.06;R.root.position.x=0;T('chest',1,0,0,.34+(1-h)*.07);T('chest',0,1,0,s*.09);T('chest',0,0,1,-s*.04);T('head',1,0,0,.04+(1-h)*.2);
+    R.root.position.y=Y0-.08+h*.06;R.root.position.x=0;T('chest',1,0,0,.34+(1-h)*.07);T('chest',0,1,0,s*.14);T('chest',0,0,1,-s*.05);T('head',1,0,0,.04+(1-h)*.2);
     const up=l?'ull':'ulr',lo=l?'lll':'llr',su=l?'ulr':'ull',sl=l?'llr':'lll';
     T(up,1,0,0,-.32-k*.7);T(lo,1,0,0,.5+k*.85);T(su,1,0,0,-.3+k*.08);T(sl,1,0,0,.5-k*.12);
     // arms aimed at directions in the dancer's own space so every rig matches: upper arm down and a little out, forearm forward, fist at the hip
-    for(const [ua,la,wa,sd] of [['ual','lal','wl',1],['uar','lar','wr',-1]]){const fw=(sd>0?!l:l)?k*.22:-k*.12;
-      aim(av,B[ua],B[la],sd*.24,-.95,.1+fw);aim(av,B[la],B[wa],-sd*.12,-.5-k*.15,.85)}}
+    for(const [ua,la,wa,sd] of [['ual','lal','wl',1],['uar','lar','wr',-1]]){const on=sd>0?!l:l,fw=on?k*.62:-k*.3;
+      /* bigger swing: the arm on the stamping side drives forward and its fist pumps up to the chest, the other swings back */
+      aim(av,B[ua],B[la],sd*(.3+k*.08),-.9+(on?k*.3:0),.12+fw);aim(av,B[la],B[wa],-sd*.14,-.45+(on?k*.95:-k*.1),.85)}}
   else if(e==='sarrinho'){// sarrinho (Brazilian shuffle): 4 beats of running man, then a T-step to each side (support heel twists, other leg flicks out); low pumping fists
     const p8=bt%8,l=bt%2===0,h=b,tw=Math.sin((bt+ph)*Math.PI*2);T('chest',1,0,0,.22);T('head',1,0,0,-.05+h*.12);
     if(p8<4){R.root.position.y=Y0-.06+h*.09;R.root.position.x=0;
@@ -1952,7 +1953,7 @@ function ringTick(t,dt){
   for(const q of G.values()){const N=q.m.length;if(N<2){q.m[0].who.rgW=false;continue}// alone: dance where you are
     if(me.ring&&q.g.o===me.ring.o&&!ringTold){ringTold=true;toast('Roda formada! Ande para sair dela')}
     q.m.sort((p,s)=>p.g.j-s.g.j||(p.g.k<s.g.k?-1:1));const R=ringR(N),T=q.g.a+ringT();
-    q.m.forEach((p,i)=>{const th=T+i/N*Math.PI*2,h=ringStep(p.who,p.pos,q.g.x+Math.sin(th)*R,q.g.z+Math.cos(th)*R,th+Math.PI/2,dt);if(p.who===me)me.rot=h;else{p.who.tr=h;p.who.tp.copy(p.pos)}})}
+    q.m.forEach((p,i)=>{const th=T+i/N*Math.PI*2,h=ringStep(p.who,p.pos,q.g.x+Math.sin(th)*R,q.g.z+Math.cos(th)*R,th+Math.PI,dt);if(p.who===me)me.rot=h;else{p.who.tr=h;p.who.tp.copy(p.pos)}})}
 }
 
 /* ---------- music / beat ---------- */
