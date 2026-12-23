@@ -1127,7 +1127,7 @@ function overlay(av,sit,sm,t,ph,dt,mv,drop,k){const u=av.userData,R=u.rig;if(!R)
     for(let i=0;i<n;i++)SMOKE.emit(_mo.x+_fw.x*.03,_mo.y-.02,_mo.z+_fw.z*.03,_fw.x*(.55+Math.random()*.3)*Math.sqrt(f)+(Math.random()-.5)*.15,.08+Math.random()*.12,_fw.z*(.55+Math.random()*.3)*Math.sqrt(f)+(Math.random()-.5)*.15,.07*Math.sqrt(f)*(.6+w),3.4+f*.5,6,.55)}}
 // arm angles for smoking: [shoulder fwd, shoulder in, shoulder side, elbow, +fwd raise, +side raise, +elbow raise]
 const SMA={ug:[-.35,.55,.25,-1.25,-.56,-.54,-.75],cl:[-.35,.55,.25,-1.25,-.75,-.33,-.4]};
-function poseX(av,e,ph,bt,mv,t,dt,sit,sm,drop,k){const s=sit&&!mv;pose(av,s?'__sit':e,ph,bt,mv,t,dt);{const R=av.userData.rig;if(R&&R.hh)R.hh.scale.setScalar(.001)}if(av.userData.rig){overlay(av,s,sm|0,t,ph,dt,mv,drop,k);if(av.userData.blr)rollOverlay(av,t,av.userData.blr.g);else if(av.userData.bowl)av.userData.bowl.visible=false;if(av.userData.act)actOverlay(av)}}
+function poseX(av,e,ph,bt,mv,t,dt,sit,sm,drop,k){const s=sit&&!mv;pose(av,s?'__sit':e,ph,bt,mv,t,dt);{const R=av.userData.rig;if(R&&R.hh)R.hh.scale.setScalar(.001)}if(av.userData.rig){overlay(av,s,sm|0,t,ph,dt,mv,drop,k);if(av.userData.blr)rollOverlay(av,t,av.userData.blr.g);else if(av.userData.bowl){av.userData.bowl.visible=false;if(av.userData.sci)av.userData.sci.visible=false}if(av.userData.act)actOverlay(av)}}
 
 // rotate a bone about an axis given in the character's own frame (x = its left, y = up, z = forward)
 const _q=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_bq=new THREE.Quaternion(),_aq=new THREE.Quaternion(),_ax=new THREE.Vector3();
@@ -1864,11 +1864,36 @@ function makeBowl(){const g=new THREE.Group();const cu=new THREE.Mesh(new THREE.
   const rim=new THREE.Mesh(new THREE.TorusGeometry(.067,.005,6,22),new THREE.MeshLambertMaterial({color:0x5a3418}));rim.rotation.x=Math.PI/2;g.add(rim);
   const herb=new THREE.Mesh(new THREE.SphereGeometry(.058,14,8,0,Math.PI*2,0,Math.PI*.5),new THREE.MeshLambertMaterial({color:0x4f8a2e}));herb.scale.y=.25;herb.position.y=-.03;g.add(herb);
   g.userData.herb=herb;return g}
-const _bw=new THREE.Vector3(),_bw2=new THREE.Vector3();
+const _bw=new THREE.Vector3(),_bw2=new THREE.Vector3(),_bcu=new THREE.Vector3(),_bqr=new THREE.Quaternion(),_bP=new THREE.Vector3(),_bE=new THREE.Vector3(),_bH=new THREE.Vector3(),_bA=new THREE.Vector3(),_bB=new THREE.Vector3(),_bD=new THREE.Vector3(),_b1=new THREE.Vector3(),_b2=new THREE.Vector3();
+// scissors: two blades crossing at a pivot, ring handles; opened and closed by the caller
+function makeScissors(){const g=new THREE.Group(),steel=new THREE.MeshLambertMaterial({color:0xd8dde4,emissive:0x222428}),grip=new THREE.MeshLambertMaterial({color:0xd81e3a});
+  const blade=s=>{const b=new THREE.Group();const bl=new THREE.Mesh(new THREE.BoxGeometry(.006,.065,.002),steel);bl.position.y=.034;b.add(bl);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.011,.003,6,12),grip);ring.position.set(s*.008,-.022,0);b.add(ring);const arm=new THREE.Mesh(new THREE.BoxGeometry(.004,.016,.003),grip);arm.position.set(s*.004,-.008,0);b.add(arm);g.add(b);return b};
+  g.userData.a=blade(1);g.userData.b=blade(-1);return g}
+// two-bone arm IK: the hand reaches the target, the elbow bends towards the pole
+function armIK(av,up,lo,side,T,pole){if(!up||!lo)return;up.getWorldPosition(_bP);lo.getWorldPosition(_bE);gripPos(av,side,_bH);const a=_bP.distanceTo(_bE),b=_bE.distanceTo(_bH);
+  _bA.subVectors(T,_bP);let d=_bA.length();_bA.normalize();d=Math.max(Math.abs(a-b)+.002,Math.min(d,(a+b)*.998));const ca=THREE.MathUtils.clamp((a*a+d*d-b*b)/(2*a*d),-1,1),sa=Math.sqrt(1-ca*ca);
+  _bB.copy(pole);_bB.addScaledVector(_bA,-_bB.dot(_bA)).normalize();_bD.copy(_bP).addScaledVector(_bA,a*ca).addScaledVector(_bB,a*sa);
+  rotW(up,_b1.subVectors(_bE,_bP).normalize(),_b2.subVectors(_bD,_bP).normalize());lo.getWorldPosition(_bE);gripPos(av,side,_bH);rotW(lo,_b1.subVectors(_bH,_bE).normalize(),_b2.subVectors(T,_bE).normalize())}
+// rolling: the left hand holds the bowl (cuia) in front of the belly, the right hand cuts the herb inside it with scissors
 function rollOverlay(av,t,g){const u=av.userData,R=u.rig,B=R.bones;const T=(k,x,y,z,a)=>{if(B[k])turn(av,B[k],x,y,z,a)};
-  T('ual',1,0,0,-.18);T('uar',1,0,0,-.18);T('ual',0,0,1,-.2);T('uar',0,0,1,.2);T('lal',1,0,0,-1.0);T('lar',1,0,0,-1.12+.14*Math.sin(t*11));T('lar',0,1,0,.12*Math.sin(t*6.3));T('head',1,0,0,.3);
-  av.updateMatrixWorld(true);if(!u.bowl){u.bowl=makeBowl();av.add(u.bowl)}u.bowl.visible=true;gripPos(av,1,_bw);gripPos(av,0,_bw2);_bw.lerp(_bw2,.25);av.worldToLocal(_bw);u.bowl.position.set(_bw.x,_bw.y+.02,_bw.z+.03);u.bowl.rotation.set(0,0,0);
-  const k=Math.min(1,(g||1)/12);u.bowl.userData.herb.scale.set(.6+.4*k,.18+.55*k,.6+.4*k);u.bowl.userData.herb.position.y=-.035+.02*k}
+  T('head',1,0,0,.32);av.updateMatrixWorld(true);av.getWorldQuaternion(_bqr);
+  const fw=new THREE.Vector3(0,0,1).applyQuaternion(_bqr),rt=new THREE.Vector3(-1,0,0).applyQuaternion(_bqr),upv=new THREE.Vector3(0,1,0);
+  // the bowl: in front of the belly, a little to the left
+  const hip=new THREE.Vector3(),ch=new THREE.Vector3();B.hips.getWorldPosition(hip);(B.chest||B.torso||B.hips).getWorldPosition(ch);
+  const big=R.ug&&!R.base;_bcu.copy(hip).lerp(ch,big?.42:.5).addScaledVector(fw,big?.36:.31).addScaledVector(rt,big?-.09:-.05);
+  // left hand under the bowl, elbow down and out; right hand above it with a small cutting circle, elbow out to the right
+  armIK(av,B.ual,B.lal,1,_bw.copy(_bcu).addScaledVector(upv,-.045).addScaledVector(fw,-.01),_bw2.copy(upv).multiplyScalar(-1).addScaledVector(rt,-.7).addScaledVector(fw,-.2));
+  const ph=t*2.2;const tgt=_bw.copy(_bcu).addScaledVector(upv,(big?.1:.085)+.01*Math.sin(t*14)).addScaledVector(rt,.035+.018*Math.cos(ph)).addScaledVector(fw,-.035+.018*Math.sin(ph));
+  armIK(av,B.uar,B.lar,0,tgt,_bw2.copy(upv).multiplyScalar(-1).addScaledVector(rt,.8).addScaledVector(fw,-.2));
+  av.updateMatrixWorld(true);
+  if(!u.bowl){u.bowl=makeBowl();av.add(u.bowl)}u.bowl.visible=true;gripPos(av,1,_bw);_bw.addScaledVector(upv,big?.07:.045).addScaledVector(fw,big?.04:0);const bl=av.worldToLocal(_bw.clone());u.bowl.position.copy(bl);u.bowl.rotation.set(0,0,0);u.bowl.scale.setScalar(big?1.6:1);
+  const k=Math.min(1,(g||1)/12);u.bowl.userData.herb.scale.set(.6+.4*k,.18+.55*k,.6+.4*k);u.bowl.userData.herb.position.y=-.035+.02*k;
+  // the scissors in the right hand, blades pointing down into the bowl, snipping
+  if(!u.sci){u.sci=makeScissors();u.bowl.parent.add(u.sci)}u.sci.visible=true;u.sci.scale.setScalar(big?1.5:1);gripPos(av,0,_bH);const bw=u.bowl.getWorldPosition(new THREE.Vector3());
+  const dir=_b1.subVectors(bw,_bH).normalize();u.sci.position.copy(av.worldToLocal(_bH.clone()));
+  u.sci.quaternion.copy(_bqr.clone().invert().multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir)));
+  const o=.05+.3*Math.max(0,Math.sin(t*14));u.sci.userData.a.rotation.z=o;u.sci.userData.b.rotation.z=-o}
 /* ---------- remote players ---------- */
 const remotes=new Map();
 function remoteFor(peer){let r=remotes.get(peer.peer);const p=peer.presence||{};const c=cleanCfg(p.c);const nm=String(p.n||'raver').slice(0,16);const uid=peer.by||(typeof p.uid==='string'?p.uid:null);const isDJ=isCrew(uid);const nc=ncOk(p.nc)?p.nc:0;const key=JSON.stringify(c)+nm+isDJ+'|'+nc;
