@@ -96,6 +96,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #7fa0ff;outline-offse
 #emotes.min{grid-template-columns:repeat(4,60px);max-height:0;padding:0;border:0;overflow:hidden}
 #emoTog{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));pointer-events:auto;min-height:44px;padding:0 16px;font-weight:800;border-radius:999px;background:linear-gradient(90deg,#c8260f,#7a1fa8);border:0;box-shadow:0 0 18px rgba(255,42,138,.35);display:none}
 body.emoMin #emoTog{display:block}body.emoMin #emotes{display:none}
+#emotes .emoHint{grid-column:1/-1;font-size:10.5px;opacity:.6;margin:-6px 2px 2px;line-height:1.2}#emotes button[data-e]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#emotes.dragging{overflow:hidden}#emotes button.dragsrc{opacity:.35}#emotes button.droptgt{outline:2px solid #ffc94a;background:rgba(255,201,74,.18)}
+.emoGhost{position:fixed;z-index:90;pointer-events:none;width:62px;min-height:62px;transform:translate(-50%,-60%) scale(1.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;background:rgba(60,30,80,.95);border:1px solid #ffc94a;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.emoGhost small{display:none}
 #emotes #emoX{position:absolute;min-height:24px;right:8px;top:6px;min-height:24px;height:24px;width:24px;padding:0;border-radius:8px;font-size:14px;line-height:1;background:transparent;border:0;color:#ffb39e}
 #emotes button{font-size:12px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:4px 2px;gap:1px;min-height:62px;border-radius:12px;position:relative}#emotes small{position:absolute;right:5px;top:3px;font-size:9.5px;color:#ffb39e;line-height:1}#emotes span{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px}#emotes svg{color:#fff1ea}
 #emotes button.on{background:linear-gradient(160deg,#ff4a1a,#b01a6a);border-color:#ffb39e}#emotes button[data-x]{background:rgba(122,31,168,.25)}
@@ -1700,7 +1702,7 @@ function analyse(now){
 function triggerDrop(){const n=Date.now();if(n<dropUntil-6000)return;dropUntil=n+8000;beatState.k=1.5;sceneIdx++}
 
 /* ---------- input ---------- */
-const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=1;const n=e.key==='0'?10:+e.key;if(n>=1&&n<=Math.min(10,EMOTES.length))setEmote(EMOTES[n-1][0])});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=1;const n=e.key==='0'?10:+e.key;const vis=visEmo();if(n>=1&&n<=Math.min(10,vis.length))setEmote(vis[n-1])});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 let camYaw=0,camPitch=.32,camDist=6.5;const joy={x:0,y:0,id:null,ox:0,oy:0};const look={id:null,x:0,y:0};
 const joyEl=$('joy'),knob=$('knob');
 joyEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;knob.style.display='block';knob.style.left=e.clientX+'px';knob.style.top=(e.clientY-joyEl.getBoundingClientRect().top)+'px';joyEl.setPointerCapture(e.pointerId)});
@@ -1719,7 +1721,26 @@ function poseIcon(k){const [al,ar,lg,kn,ln]=ICON[k]||[30,30,10,0,0];const rad=a=
   return`<svg viewBox="0 0 28 36" width="26" height="32" aria-hidden="true"><circle cx="${14+ln*.25}" cy="6" r="3.4" fill="currentColor"/><path d="M${14+ln*.2} 10L${hx} ${hy}${arm(al,-1)}${arm(ar,1)}${leg(-1)}${leg(1)}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 const SIT_SVG=`<svg viewBox="0 0 28 36" width="26" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="6" r="3.4" fill="currentColor" stroke="none"/><path d="M12 10L11 20L20 20L20 30M11 13L18 17M6 9L6 20L23 20M8 30L21 21M21 30L8 21"/></svg>`;
 const SMK_SVG=`<svg viewBox="0 0 28 36" width="26" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 26L22 20" stroke-width="4"/><circle cx="23.5" cy="19.5" r="1.8" fill="#ff6a1a" stroke="none"/><path d="M22 15C19 12 25 10 22 6M17 14C15 11 19 9 17 5" stroke-width="1.6" opacity=".8"/></svg>`;
-const emEl=$('emotes');emEl.innerHTML=`<button id="emoX" aria-label="Recolher danças">✕</button>`+`<button data-x="sit" title="Sentar na cadeira (X)" aria-label="Sentar"><small>X</small>${SIT_SVG}<span>Sentar</span></button><button data-x="smk" title="Fumar (F)" aria-label="Fumar"><small>F</small>${SMK_SVG}<span>Fumar</span></button>`+EMOTES.map((e,i)=>`<button data-e="${e[0]}" title="${e[1]}" aria-label="${e[1]}"><small>${i<10?(i+1)%10:''}</small>${poseIcon(e[0])}<span>${e[1]}</span></button>`).join('')+ADM_EMOTES.map(e=>`<button class="adm" data-e="${e[0]}" title="${e[1]} (admin)" aria-label="${e[1]}"><small>★</small>${poseIcon(e[0])}<span>${e[1]}</span></button>`).join('');
+const emEl=$('emotes');
+// the player's own order of dances (the first ten get the number keys); saved on this device
+const ALLEMO=[...EMOTES.map(e=>[...e,0]),...ADM_EMOTES.map(e=>[...e,1])];let EMO_ORDER=ALLEMO.map(e=>e[0]);
+try{const o=JSON.parse(localStorage.getItem('rmEmoOrder')||'null');if(Array.isArray(o)){const ok=o.filter(k=>ALLEMO.some(e=>e[0]===k));EMO_ORDER=[...new Set([...ok,...EMO_ORDER])]}}catch(e){}
+function visEmo(){return EMO_ORDER.filter(k=>{const e=ALLEMO.find(x=>x[0]===k);return e&&(!e[2]||canEdit)})}
+function buildEmotes(){const vis=visEmo();emEl.innerHTML=`<button id="emoX" aria-label="Recolher danças">✕</button><div class="emoHint">Segure uma dança e arraste pra trocar o número</div>`+`<button data-x="sit" title="Sentar na cadeira (X)" aria-label="Sentar"><small>X</small>${SIT_SVG}<span>Sentar</span></button><button data-x="smk" title="Fumar (F)" aria-label="Fumar"><small>F</small>${SMK_SVG}<span>Fumar</span></button>`+
+  vis.map((k,i)=>{const e=ALLEMO.find(x=>x[0]===k);return `<button data-e="${k}"${e[2]?' class="adm"':''} title="${e[1]}${e[2]?' (admin)':''}" aria-label="${e[1]}"><small>${i<10?(i+1)%10:(e[2]?'★':'')}</small>${poseIcon(k)}<span>${e[1]}</span></button>`}).join('');
+  for(const b of emEl.children)if(b.dataset.e)b.classList.toggle('on',b.dataset.e===me.emote)}
+buildEmotes();
+{let dr=null,ghost=null,tgt=null,suppress=false;
+ const end=()=>{if(ghost)ghost.remove();ghost=null;if(tgt)tgt.classList.remove('droptgt');tgt=null;if(dr&&dr.b)dr.b.classList.remove('dragsrc');clearTimeout(dr&&dr.tm);dr=null;emEl.classList.remove('dragging')};
+ emEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-e]');if(!b)return;dr={b,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+   dr.tm=setTimeout(()=>{if(!dr)return;dr.on=true;emEl.classList.add('dragging');b.classList.add('dragsrc');ghost=b.cloneNode(true);ghost.className='emoGhost';document.body.appendChild(ghost);ghost.style.left=dr.x+'px';ghost.style.top=dr.y+'px';if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},320)});
+ addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;if(!dr.on){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)>9){clearTimeout(dr.tm);dr=null}return}
+   ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest&&el.closest('#emotes button[data-e]');if(t!==tgt){if(tgt)tgt.classList.remove('droptgt');tgt=t&&t!==dr.b?t:null;if(tgt)tgt.classList.add('droptgt')}},{passive:true});
+ addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;if(dr.on){suppress=true;setTimeout(()=>suppress=false,80);if(tgt){const a=EMO_ORDER.indexOf(dr.b.dataset.e),c=EMO_ORDER.indexOf(tgt.dataset.e);if(a>=0&&c>=0){[EMO_ORDER[a],EMO_ORDER[c]]=[EMO_ORDER[c],EMO_ORDER[a]];try{localStorage.setItem('rmEmoOrder',JSON.stringify(EMO_ORDER))}catch(_){}end();buildEmotes();return}}}end()});
+ addEventListener('pointercancel',()=>{if(dr)end()});
+ emEl.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
+ emEl.addEventListener('contextmenu',e=>{if(e.target.closest('button[data-e]'))e.preventDefault()});
+ emEl.addEventListener('click',e=>{if(suppress){e.stopImmediatePropagation();e.preventDefault()}},true)}
 if(innerWidth<700)document.body.classList.add('emoMin');$('emoTog').onclick=()=>document.body.classList.remove('emoMin');
 emEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='emoX'){document.body.classList.add('emoMin');return}if(b.dataset.x==='sit')toggleSit();else if(b.dataset.x==='smk'){smkEl.classList.toggle('hide');renderSmk()}else setEmote(b.dataset.e)};
 function setEmote(e){if(ADM_EMOTES.some(x=>x[0]===e)&&!canEdit)return;me.emote=e;{const n=EMOTES.find(x=>x[0]===e)||ADM_EMOTES.find(x=>x[0]===e);const tg=document.getElementById('emoTog');if(tg&&n)tg.textContent='Danças · '+n[1]}for(const b of emEl.children)if(b.dataset.e)b.classList.toggle('on',b.dataset.e===e);pushPresence()}
@@ -1852,7 +1873,7 @@ function pushPresence(force){if(!room||mode!=='play'||banned)return;const now=pe
 let lastDropSeen=0;
 async function connect(){
   try{user=await claude.use('user')}catch(e){}
-  try{if(user){myId=await user.id();canEdit=!!(await user.canEdit())}}catch(e){}isOwner=canEdit;document.body.classList.toggle('isAdm',canEdit);
+  try{if(user){myId=await user.id();canEdit=!!(await user.canEdit())}}catch(e){}isOwner=canEdit;document.body.classList.toggle('isAdm',canEdit);buildEmotes();
   if(!myId)myId=localId;
   if(canEdit)$('btnOwner').classList.remove('hide');
   try{db=await claude.use('db')}catch(e){}
@@ -2090,7 +2111,7 @@ async function admToggle(doc,list,id,isBan){if(!db)return;const has=list.include
 async function setPulseAll(v){if(!db)return;try{await db.doc('config/scene').set(Object.assign({},sceneCfg,{pulse:v?'on':'off',pt:Date.now()}));$('ownerSaved').textContent=v?'Pulso ligado pra todos':'Pulso desligado pra todos'}catch(e){$('ownerSaved').textContent='Não consegui trocar (só ADMs podem)'}}
 $('pulseAllOn').onclick=()=>setPulseAll(true);$('pulseAllOff').onclick=()=>setPulseAll(false);
 function setPulse(v){pulseOn=!!v;$('btnPulse').textContent='Pulso: '+(pulseOn?'on':'off');if(!pulseOn){canvas.style.transform='';bassEl.style.opacity=0}}
-function applyAdmin(){const was=canEdit;canEdit=isOwner||(!!myId&&adminIds.includes(myId));document.body.classList.toggle('isAdm',canEdit);$('btnOwner').classList.toggle('hide',!canEdit);if(was!==canEdit&&mode==='play')toast(canEdit?'Agora você é ADM ⭐':'Você não é mais ADM');if(!canEdit)$('ownerModal').classList.add('hide')}
+function applyAdmin(){const was=canEdit;canEdit=isOwner||(!!myId&&adminIds.includes(myId));if(was!==canEdit)setTimeout(buildEmotes,0);document.body.classList.toggle('isAdm',canEdit);$('btnOwner').classList.toggle('hide',!canEdit);if(was!==canEdit&&mode==='play')toast(canEdit?'Agora você é ADM ⭐':'Você não é mais ADM');if(!canEdit)$('ownerModal').classList.add('hide')}
 function applyBans(){const me2=myId||localId;const b=!isOwner&&bannedIds.includes(me2);if(b&&!banned){banned=true;$('bannedScreen').classList.remove('hide');mode='banned';try{audioEl&&audioEl.pause()}catch(e){}}
   for(const [k,r] of remotes)if(bannedIds.includes(r.uid)){if(r.av)scene.remove(r.av);remotes.delete(k)}}
 
