@@ -1645,7 +1645,7 @@ const CLIPOF={groove:'Rhythmic',bass:'BassBeats',boom:'Boom',noite:'AllNight',hi
 /* ---------- EXPERIMENTAL: base bodies split into parts (each piece of clothing hides the parts it covers, so skin never pokes through),
    clothes grown from the body (t-shirt, tank top, hoodie, pants, shorts, sneakers, boots), free CC0 hairstyles and beards from the
    MakeHuman community plus the game's own long hair, mohawk, dreads and afro, all fitted to the heads; tattoos painted on the skin ---------- */
-const BASEF=['/_blob/552333b5a5cb889defdf0be29bbb1374','/_blob/a18e9e5ec0f3109c8aab6d4eed06956f'],BASER=[null,null];
+const BASEF=['/_blob/c7b8af4cd10e2d8b1fd0a31fa85c4691','/_blob/a3b7f7ee89d73e4f2afd930034f1683d'],BASER=[null,null];
 const isBase=c=>c&&(c.u===20||c.u===21);
 const BHAIR=[['','Careca'],['cortu_short_messy_hair','Bagunçado'],['culturalibre_hair_02','Curto'],['culturalibre_hair_05','Topete'],['ug_mix','Comprido'],['h_mohawk','Moicano'],['h_dreads','Dreads'],['h_afro','Black power'],['cortu_straight_bangs','Franja reta'],['toigo_inverted_bob_with_bangs','Chanel com franja'],['cortu_shaggy_green_hair','Desfiado'],['ug_wavy','Ondulado'],['rabo','Rabo de cavalo']];
 const BHAIR_DEF={h_long:'#2b1d14',h_mohawk:'#1c1418',h_dreads:'#21160f',h_afro:'#1d140e'};   // natural colour of the game's own hairstyles (their maps are grey)
@@ -2148,7 +2148,7 @@ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.
   if(a==='neon'&&i&&!(amDJ||amVJ)){toast('Exclusiva dos DJs e VJs da festa');return}
   if(a==='obj'){me.obj=i;renderObj();renderOpts();return}
   pushHist();
-  if(a==='bfoto'){if(!canEdit)return;Object.assign(cfg,{g:0,u:21,skin:1,bh:BHAIR.findIndex(x=>x[0]==='rabo'),bhc:0,bb:2,bp:1,bpc:1,bpp:0,bf:1,bfc:1,tf:0,ta:0,tb:0,bo:1,be:1,bx:0},i?{bs:1,bt:1,btp:0}:{bs:3,bt:21,btp:1,pf:0,pb:0});renderOpts();rebuildMe();return}
+  if(a==='bfoto'){if(!canEdit)return;Object.assign(cfg,{g:0,u:21,skin:1,bh:BHAIR.findIndex(x=>x[0]==='rabo'),bhc:1,bb:2,bp:1,bpc:1,bpp:0,bf:1,bfc:1,tf:0,ta:0,tb:0,bo:1,be:1,bx:0},i?{bs:1,bt:1,btp:0}:{bs:3,bt:21,btp:1,pf:0,pb:0});renderOpts();rebuildMe();return}
   if(a==='mpreset'){Object.assign(cfg,{mh:0,mt:0,tp:0,bt:1,ms:0,sh:1,gl:0,nk:0,wc:0,pf:0,pb:0,tpp:0,bp:0,tc:0,bc:0,shc:0,mtc:0,pd:0},M_PRESETS[i][1][cfg.g]);renderOpts();rebuildMe();return}
   if(a==='look'){for(const p of PARTS)cfg[p]=i}else if(a==='neon')cfg.neon=i;else cfg[a]=i;if(a==='u'){if(i>=20){cfg.u=cfg.g===1?20:21;Object.assign(cfg,ugClean(cfg,{}));btab='corpo'}else if(i>=10){cfg.u=10+cfg.g;}ctab=i<0?'ugbase':i>=20?ctab:i>=10?'mprontos':'ugbase'}
   renderOpts();rebuildMe()};
