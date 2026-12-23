@@ -1193,10 +1193,23 @@ function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their po
       T(up,1,0,0,-.55-h*.35);T(up,0,0,1,-sd*(.25+h*.4));T(uk,1,0,0,.8+(1-h)*.6);T('hips',0,1,0,tw*.18);
       T('ual',1,0,0,-.3-tw*.35);T('uar',1,0,0,-.3+tw*.35)}
     T('lal',1,0,0,-1.45);T('lar',1,0,0,-1.45);T('ual',0,0,1,.18);T('uar',0,0,1,-.18)}
-  else if(e==='jamal'){const l=bt%2===0,w=Math.sin((bt+ph)*Math.PI);R.root.position.y=Y0-.08+b*.1;R.root.position.x=w*.18;
-    T('chest',1,0,0,-.18);T('chest',0,1,0,w*.25);T('head',1,0,0,b*.25-.1);T('head',0,0,1,-w*.12);
-    T(l?'ull':'ulr',1,0,0,-1.1*b);T(l?'lll':'llr',1,0,0,1.6*b);T(l?'ulr':'ull',1,0,0,.12);T(l?'llr':'lll',1,0,0,.3);
-    T('ual',0,0,1,.35);T('uar',0,0,1,-.35);T('ual',1,0,0,-.4-(l?b:0)*.9);T('lal',1,0,0,-1.4);T('uar',1,0,0,-.4-(l?0:b)*.9);T('lar',1,0,0,-1.4)}
+  else if(e==='alek'){// "vamo dançar" (Alek meme): hunched over in a wide low stance, stomping in place with alternating knees, fists pumping one up to the face while the other punches down, head bobbing
+    const l=bt%2===0,h=b,w=Math.sin((bt+ph)*Math.PI),sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},k=sm(.5+w*.5);
+    R.root.position.y=Y0-.15+h*.07;R.root.position.x=w*.06;T('hips',1,0,0,.12);T('chest',1,0,0,.42+h*.08);T('chest',0,1,0,w*.28);T('head',1,0,0,-.28+h*.32);T('head',0,1,0,-w*.15);
+    T('ull',0,0,1,.2);T('ulr',0,0,1,-.2);T(l?'ull':'ulr',1,0,0,-.65-h*.55);T(l?'lll':'llr',1,0,0,1+h*.6);T(l?'ulr':'ull',1,0,0,-.6);T(l?'llr':'lll',1,0,0,.95);
+    // arms aimed at fixed directions: [fist at the face, fist punching down]; k swaps which side is up
+    const lerp=(a,c,m)=>a.map((v,i)=>v+(c[i]-v)*m),UA=[.35,-.45,.75],FA=[-.5,.55,.6],UB=[.3,-.88,.25],FB=[-.15,-.55,.8];
+    for(const [ua,la,wa,sd,m] of [['ual','lal','wl',1,k],['uar','lar','wr',-1,1-k]]){const U=lerp(UB,UA,m),F=lerp(FB,FA,m);aim(av,B[ua],B[la],sd*U[0],U[1],U[2]);aim(av,B[la],B[wa],sd*F[0],F[1],F[2])}}
+  else if(e==='jamal'){// Passinho do Jamal: stomp one foot three times ("um, dois, um, dois, três") with the hips going the other way, then two quick steps to that side; then the same to the other side. Arms loose, the hand on the stepping side points down and out with the feet
+    const p8=bt%8,A=p8<4,q=p8%4,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},sd=A?-1:1,st=A?'ulr':'ull',sk=A?'llr':'lll',ot=A?'ull':'ulr',ok=A?'lll':'llr';
+    const x0=-sd*.13,x1=sd*.13,tap=q<3?Math.pow(Math.abs(Math.sin(ph*Math.PI)),1.4):0,mv=q<3?0:sm(ph*1.15);
+    R.root.position.x=q<3?x0:x0+(x1-x0)*mv;R.root.position.y=Y0-.07+(q<3?tap*.03:Math.abs(Math.sin(ph*Math.PI*2))*.05);
+    const hip=q<3?-sd*(.06+tap*.05):-sd*.04*(1-mv);R.root.position.x+=hip;T('hips',0,0,1,sd*(.1+tap*.08)*(q<3?1:1-mv));T('chest',0,0,1,-sd*(.08+tap*.06)*(q<3?1:1-mv));T('chest',1,0,0,.12);T('head',1,0,0,tap*.12);T('head',0,0,1,sd*.06);
+    if(q<3){T(st,1,0,0,-.2-tap*.4);T(sk,1,0,0,.35+tap*.55);T(st,0,0,1,sd*.12);T(ot,1,0,0,-.25);T(ok,1,0,0,.45)}
+    else{const a=sm(ph*2),c=sm(ph*2-1);T(st,1,0,0,-.25-Math.sin(a*Math.PI)*.45);T(sk,1,0,0,.4+Math.sin(a*Math.PI)*.6);T(st,0,0,1,sd*.15*(1-c));T(ot,1,0,0,-.25-Math.sin(c*Math.PI)*.45);T(ok,1,0,0,.4+Math.sin(c*Math.PI)*.6)}
+    // arms aimed at fixed directions so both sides match whatever the idle pose is: the stepping-side hand points down and out, the other hangs bent by the hip; swaps smoothly between halves
+    const lerp=(a,c,m)=>a.map((v,i)=>v+(c[i]-v)*m),P8=bt%8+ph,kL=(P8>=7.6?1-sm((P8-7.6)/.8):P8<.4?1-sm((P8+.4)/.8):P8<3.6?0:P8<4.4?sm((P8-3.6)/.8):1),PU=[.5,-.82,.18],PF=[.55,-.62,.5],LU=[.18,-.95,.12],LF=[.05,-.45,.9],bob=tap*.12;
+    for(const [ua,la,wa,sdd,m] of [['ual','lal','wl',1,kL],['uar','lar','wr',-1,1-kL]]){const U=lerp(LU,PU,m),F=lerp(LF,PF,m);F[1]-=bob*m;aim(av,B[ua],B[la],sdd*U[0],U[1],U[2]);aim(av,B[la],B[wa],sdd*F[0],F[1],F[2])}}
   else if(e==='tpose'){for(const [bn,q] of R.rest)bn.quaternion.copy(q);R.root.position.set(0,Y0,0);av.updateMatrixWorld(true);
     // level both arms out to the sides, whatever the rig's rest pose is
     const iq=new THREE.Quaternion();av.getWorldQuaternion(iq);iq.invert();for(const [ua,la,sd] of [['ual','lal',1],['uar','lar',-1]]){if(!B[ua]||!B[la])continue;const p0=new THREE.Vector3(),p1=new THREE.Vector3();B[ua].getWorldPosition(p0);B[la].getWorldPosition(p1);const v=p1.sub(p0).applyQuaternion(iq);const el=Math.atan2(v.y,Math.hypot(v.x,v.z));T(ua,0,0,1,-sd*el);
@@ -1630,7 +1643,7 @@ function surfacePrint(body,front,cy,cz,S){const geo=body.geometry,N=geo.attribut
 
 /* dance poses: e = emote id, ph = beat phase 0..1, bt = beat count, mv = moving */
 const GLIDE={tpose:1,largo:1,estica:1};const _sv=new THREE.Vector3();const ADM_EMOTES=[['jamal','Passinho do Jamal'],['tpose','T-pose'],['largo','Esticar pros lados'],['estica','Esticar pra cima']];
-const EMOTES=[['parado','Parado'],['frita','Fritação'],['stomp','Stomp'],['maos','Mãos pro alto'],['onda','Onda'],['bang','Headbang'],['forro','Forró'],['passinho','Passinho'],['shuffle','Shuffle'],['rebolado','Rebolado'],['xama','Xamã'],['pogo','Pogo'],['robo','Robô'],['giro','Giro'],['pulo','Pulo'],['boom','Boom'],['bracos','Braços'],['comemora','Comemorar'],['soco','Soco no ar'],['pulinho','Pulinho'],['ousada','Ousada'],['pisada','Pisada'],['sarrinho','Sarrinho']];
+const EMOTES=[['parado','Parado'],['frita','Fritação'],['stomp','Stomp'],['maos','Mãos pro alto'],['onda','Onda'],['bang','Headbang'],['forro','Forró'],['passinho','Passinho'],['shuffle','Shuffle'],['rebolado','Rebolado'],['xama','Xamã'],['pogo','Pogo'],['robo','Robô'],['giro','Giro'],['pulo','Pulo'],['boom','Boom'],['bracos','Braços'],['comemora','Comemorar'],['soco','Soco no ar'],['pulinho','Pulinho'],['ousada','Ousada'],['pisada','Pisada'],['sarrinho','Sarrinho'],['alek','Vamo Dançar']];
 const CLIPFB={groove:'stomp',bass:'stomp',boom:'pogo',noite:'frita',hiphop:'passinho',bracos:'shuffle',comemora:'maos',soco:'maos',pulinho:'pulo',engracada:'robo',gangnam:'forro',raio:'frita',vibe:'rebolado',cristal:'xama',ousada:'rebolado',sacode:'rebolado'};
 function pose(av,e,ph,bt,mv,t,dt){
   if(av.userData.rig){poseRig(av,e,ph,bt,mv,t,dt);return}
@@ -1641,9 +1654,11 @@ function pose(av,e,ph,bt,mv,t,dt){
   else if(e==='stomp'){hy=.9+b*.06;ll=-b*.35;lr=(bt%2?-.35:0)*b;al=[-.6-b*.3,0,.3];ar=[-.6-(1-b)*.3,0,-.3];cx=.15;nx=b*.25}
   else if(e==='parado'){hy=.95;al=[0,0,.12];ar=[0,0,-.12];nx=Math.pow(b,1.6)*.1}
   else if(e==='tpose'){hy=.95;al=[0,0,1.57];ar=[0,0,-1.57]}
-  else if(e==='jamal'||e==='largo'||e==='estica'){hy=.9+b*.06;ll=-b*.5;al=[-.8,0,.4];ar=[-.8,0,-.4];nx=b*.2}
+  else if(e==='jamal'){const A=bt%8<4,q=bt%4;hy=.92+b*.04;ll=A?-.15:(q<3?-b*.5:Math.sin(ph*Math.PI*2)*.4);lr=A?(q<3?-b*.5:Math.sin(ph*Math.PI*2)*.4):-.15;al=A?[-.2,0,.15]:[-.3,0,.7];ar=A?[-.3,0,-.7]:[-.2,0,-.15];cx=.1;nx=b*.1}
+  else if(e==='largo'||e==='estica'){hy=.9+b*.06;ll=-b*.5;al=[-.8,0,.4];ar=[-.8,0,-.4];nx=b*.2}
   else if(e==='pisada'){const l=bt%2===0;hy=.9+b*.12;ll=l?-b*.9:-.1;lr=l?-.1:-b*.9;al=[-.5-b*.5,0,.2+b*.3];ar=[-.5-b*.5,0,-.2-b*.3];cx=.28-b*.1;nx=(1-b)*.2}
   else if(e==='sarrinho'){const l=bt%2===0,t8=bt%8>=4;hy=.9+b*.06;ll=t8?(bt%8<6?Math.sin((bt+ph)*Math.PI*2)*.3:-.5-b*.3):(l?-b*1.1:.3*(1-b));lr=t8?(bt%8<6?-.5-b*.3:Math.sin((bt+ph)*Math.PI*2)*.3):(l?.3*(1-b):-b*1.1);al=[l?-.8*b:.3*b,0,.2];ar=[l?.3*b:-.8*b,0,-.2];cx=.2}
+  else if(e==='alek'){const l=bt%2===0,k=.5+Math.sin((bt+ph)*Math.PI)*.5;hy=.86+b*.05;ll=l?-.5-b*.6:-.45;lr=l?-.45:-.5-b*.6;al=[-1.2-k*.9,0,.35];ar=[-1.2-(1-k)*.9,0,-.35];cx=.45;nx=-.2+b*.35}
   else if(e==='maos'){hy=.92+b*.04;al=[0,0,2.7+s*.2];ar=[0,0,-2.7+s*.2];nx=-.15+b*.15}
   else if(e==='bang'){hy=.92;cx=.25+b*.25;nx=-.25+b*.75;al=[-.4,0,.25];ar=[-.4,0,-.25];ll=-.15;lr=-.15}
   else if(e==='giro'){ry=(t*3)%(Math.PI*2);al=[0,0,1.4];ar=[0,0,-1.4];hy=.93+b*.04}
@@ -1813,7 +1828,7 @@ canvas.addEventListener('pointerup',()=>look.id=null);canvas.addEventListener('p
 canvas.addEventListener('wheel',e=>{camDist=Math.max(3,Math.min(14,camDist+e.deltaY*.01))},{passive:true});
 $('btnLook').onclick=()=>{mode='creator';creatorSpot();showCreator()};
 
-const ICON={pisada:[55,55,22,1,8],sarrinho:[60,-40,30,1,4],jamal:[60,20,30,1,6],tpose:[90,90,0,0,0],largo:[75,75,14,0,0],estica:[150,150,4,0,0],parado:[12,12,6,0,4],frita:[70,60,18,1,8],stomp:[40,40,8,1,0],maos:[165,165,10,0,0],onda:[110,110,10,0,0],bang:[30,30,12,1,14],forro:[100,50,14,1,0],passinho:[60,55,26,1,6],shuffle:[70,-60,22,1,0],rebolado:[30,30,20,1,0],xama:[140,140,10,0,0],pogo:[150,130,6,0,0],robo:[90,-90,10,0,0],giro:[95,95,8,0,0],pulo:[120,120,18,1,0],groove:[50,40,14,1,4],noite:[80,30,16,1,6],sacode:[60,60,20,1,0],hiphop:[70,20,24,1,4],raio:[150,40,14,1,0],bass:[45,45,10,1,8],boom:[130,60,12,0,0],bracos:[100,100,16,1,0],comemora:[160,160,10,0,0],soco:[170,30,10,0,0],pulinho:[110,110,20,1,0],engracada:[90,30,26,1,6],gangnam:[60,80,20,1,0],vibe:[40,70,16,1,6],cristal:[120,60,12,0,0],ousada:[30,140,18,1,4]};
+const ICON={pisada:[55,55,22,1,8],sarrinho:[60,-40,30,1,4],alek:[100,20,30,1,20],jamal:[60,20,30,1,6],tpose:[90,90,0,0,0],largo:[75,75,14,0,0],estica:[150,150,4,0,0],parado:[12,12,6,0,4],frita:[70,60,18,1,8],stomp:[40,40,8,1,0],maos:[165,165,10,0,0],onda:[110,110,10,0,0],bang:[30,30,12,1,14],forro:[100,50,14,1,0],passinho:[60,55,26,1,6],shuffle:[70,-60,22,1,0],rebolado:[30,30,20,1,0],xama:[140,140,10,0,0],pogo:[150,130,6,0,0],robo:[90,-90,10,0,0],giro:[95,95,8,0,0],pulo:[120,120,18,1,0],groove:[50,40,14,1,4],noite:[80,30,16,1,6],sacode:[60,60,20,1,0],hiphop:[70,20,24,1,4],raio:[150,40,14,1,0],bass:[45,45,10,1,8],boom:[130,60,12,0,0],bracos:[100,100,16,1,0],comemora:[160,160,10,0,0],soco:[170,30,10,0,0],pulinho:[110,110,20,1,0],engracada:[90,30,26,1,6],gangnam:[60,80,20,1,0],vibe:[40,70,16,1,6],cristal:[120,60,12,0,0],ousada:[30,140,18,1,4]};
 function poseIcon(k){const [al,ar,lg,kn,ln]=ICON[k]||[30,30,10,0,0];const rad=a=>a*Math.PI/180;const sx=14,sy=12,hx=14+ln*.15,hy=23;
   const arm=(a,sd)=>{const ex=sx+sd*Math.sin(rad(a))*5,ey=sy+Math.cos(rad(a))*5,hx2=ex+sd*Math.sin(rad(a+(a>0?25:-25)))*5,hy2=ey+Math.cos(rad(a+(a>0?25:-25)))*5;return`M${sx} ${sy}L${ex.toFixed(1)} ${ey.toFixed(1)}L${hx2.toFixed(1)} ${hy2.toFixed(1)}`};
   const leg=sd=>{const kx=hx+sd*Math.sin(rad(lg))*5+(kn?sd*1.5:0),ky=hy+5.5,fx=hx+sd*Math.sin(rad(lg))*9,fy=hy+11;return`M${hx} ${hy}L${kx.toFixed(1)} ${ky}L${fx.toFixed(1)} ${fy}`};
