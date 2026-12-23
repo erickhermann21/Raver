@@ -1835,7 +1835,7 @@ function blRemote(r,p,uid,nm){r.bl=blClean(p.bl);
 function blInterar(r){if(!r||!r.bl||r.bl.s!==1)return;const k=r.bl.id,n=(BL.gave[k]||0)+1;if(r.bl.g>=50){toast('Esse já está no limite');return}BL.gave[k]=n;BL.it={to:r.uid,id:k,n,at:Date.now()};spawnReact(r.av,8);pushPresence(true)}
 $('itBtn').onclick=()=>{const r=BL.itR;if(r)blInterar(r)};
 $('blPanel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-  if(a==='light')blLight();else if(a==='drop'){if(BL.s===1||confirm('Descartar o baseado?'))blDrop()}else if(a==='pass'){BL.ui=BL.ui==='pass'?'':'pass';blRender()}else if(a==='to'){const r=[...remotes.values()].find(x=>x.uid===b.dataset.u);if(r)blPass(r.uid,r.nm||'raver')}else if(a==='min')$('blPanel').classList.add('hide')};
+  if(a==='light')blLight();else if(a==='drop'){if(BL.s===2&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='Descartar'}},3000);return}blDrop()}   /* no confirm(): the artifact viewer blocks pop-ups, so the second tap confirms */else if(a==='pass'){BL.ui=BL.ui==='pass'?'':'pass';blRender()}else if(a==='to'){const r=[...remotes.values()].find(x=>x.uid===b.dataset.u);if(r)blPass(r.uid,r.nm||'raver')}else if(a==='min')$('blPanel').classList.add('hide')};
 function blRender(){const el=$('blPanel');$('reacts').querySelector('[data-x=bol]')?.classList.toggle('on',!!BL.s);if(!BL.s){el.innerHTML='';el.classList.add('hide');return}
   const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   if(BL.s===1){const g=blTotal(),who=Object.keys(BL.giv).map(k=>esc(BL.from[k]||'raver')+' '+BL.giv[k]+' g');
