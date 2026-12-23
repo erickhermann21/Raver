@@ -115,8 +115,8 @@ body.emoMin #emoTog{display:block}body.emoMin #emotes{display:none}
 #chatBar.on{display:flex}#chatIn{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(5,6,12,.85);padding:0 12px;font-size:16px}
 #btnChat{position:absolute;left:10px;bottom:calc(40px + env(safe-area-inset-bottom));pointer-events:auto;background:var(--panel);font-weight:600}
 #objPick{position:absolute;right:10px;bottom:calc(204px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(420px,94%);pointer-events:auto}
-#smkPick{position:absolute;right:290px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:min(420px,60%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:94%;pointer-events:auto}#smkPick button{background:var(--panel);font-size:13px;font-weight:600}#smkPick button.on{background:#2f6bff;border-color:#9db6ff}
-@media(max-width:700px){#smkPick{right:10px;left:10px;max-width:none;justify-content:center;bottom:calc(66px + env(safe-area-inset-bottom))}}
+#smkPick{position:absolute;left:78px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:stretch;max-width:min(420px,60%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:94%;pointer-events:auto}#smkPick button{background:var(--panel);font-size:13px;font-weight:600}#smkPick button.on{background:#2f6bff;border-color:#9db6ff}
+@media(max-width:700px){#smkPick{left:70px}}
 #rgBtn,#rgColors{position:fixed;left:50%;transform:translateX(-50%);z-index:7;border:0;border-radius:999px;color:#fff;pointer-events:auto;font:800 17px Manrope,sans-serif}
 #rgBtn{bottom:calc(84px + env(safe-area-inset-bottom));min-height:54px;padding:0 26px;background:linear-gradient(90deg,#ff2a8a,#7a1fa8);box-shadow:0 0 24px rgba(255,42,138,.5)}#rgColors{bottom:calc(30px + env(safe-area-inset-bottom));min-height:44px;padding:0 20px;font-size:15px;background:rgba(20,16,32,.85);border:1px solid rgba(255,201,74,.5)}
 #rg{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(440px,96vw);display:flex;flex-direction:column;gap:6px;pointer-events:auto}#rg.hide{display:none}
@@ -161,7 +161,17 @@ body:not(.sndTried) #btnSound:not(.hide){position:fixed!important;inset:0!import
 
 @keyframes blink{50%{opacity:0}}
 .sugrow{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.sugrow span{flex:1;font-size:14px;overflow-wrap:anywhere}.sugrow button{min-height:40px;font-size:13px}
-#reacts{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;pointer-events:auto;background:rgba(8,10,24,.45);border-radius:999px;padding:6px 2px}#reacts button{min-height:38px;min-width:40px;padding:0;font-size:22px;background:transparent;border:0}#reacts button:active{transform:scale(1.3)}
+#reacts{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto;background:rgba(8,10,24,.55);border:1px solid rgba(255,138,112,.25);border-radius:16px;padding:6px 4px}
+#reacts button{min-height:56px;width:58px;padding:2px 0;font-size:11px;font-weight:700;background:rgba(122,31,168,.22);border:1px solid rgba(255,255,255,.08);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;position:relative;color:#fff}
+#reacts button small{position:absolute;right:4px;top:2px;font-size:9px;color:#ffb39e}#reacts button.on{background:linear-gradient(160deg,#ff4a1a,#b01a6a);border-color:#ffb39e}#reacts button:active{transform:scale(.94)}
+#blPanel,#itBtn{position:absolute;left:78px;top:50%;transform:translateY(-50%);pointer-events:auto;z-index:4}
+#blPanel{width:min(250px,calc(100vw - 96px));background:linear-gradient(160deg,rgba(28,10,30,.9),rgba(8,10,24,.9));border:1px solid rgba(120,220,120,.4);border-radius:16px;padding:10px 12px;color:#fff;font-size:13px}
+#blPanel h4{margin:0 0 2px;font:800 15px Manrope,sans-serif}#blPanel .g{font:800 28px Manrope,sans-serif;color:#8ef08a;line-height:1.1}#blPanel .who{color:var(--dim);font-size:12px;margin:2px 0 8px;max-height:58px;overflow:auto}
+#blPanel .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 8px}#blPanel .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a14,#ffd21a)}
+#blPanel .row{display:flex;gap:6px;flex-wrap:wrap}#blPanel button{min-height:42px;flex:1;font-weight:800;border-radius:12px}#blPanel button.go{background:linear-gradient(90deg,#ff5a14,#c8260f);border:0}#blPanel button.ps{background:#2f6bff;border:0}
+#blPanel .list{display:flex;flex-direction:column;gap:5px;margin-top:6px}#blPanel .list button{flex:none;text-align:left;padding:0 10px;font-weight:600}
+#itBtn{min-height:56px;padding:6px 16px;border:0;border-radius:16px;background:linear-gradient(160deg,#2f9e44,#1b5e2a);box-shadow:0 0 18px rgba(80,220,100,.45);font:800 14px Manrope,sans-serif;color:#fff;text-align:left;line-height:1.2}#itBtn small{display:block;font-weight:600;font-size:11.5px;opacity:.85}
+@media(max-width:700px){#reacts button{width:52px;min-height:50px}#blPanel,#itBtn{left:70px}}
 #bassfx{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,120,.55) 100%);opacity:0;mix-blend-mode:screen}
 #dropfx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6;font:400 clamp(60px,16vw,160px)/1 Metamorphous,serif;color:#fff;text-shadow:0 0 40px #ff3b1f,0 0 80px #2f6bff;opacity:0;transition:opacity .25s}
 #dropfx.show{opacity:1}
@@ -191,7 +201,7 @@ body:not(.sndTried) #btnSound:not(.hide){position:fixed!important;inset:0!import
   <div id="reacts"></div>
   <div id="emotes"></div><button id="emoTog">Danças</button>
   <div id="objPick" class="hide"></div>
-  <div id="smkPick" class="hide"></div>
+  <div id="smkPick" class="hide"></div><div id="blPanel" class="hide"></div><button id="itBtn" class="hide"></button>
   <div id="strobefx"></div>
   <div id="chatLog"></div>
   <form id="chatBar" autocomplete="off"><input id="chatIn" maxlength="120" placeholder="Fale com a pista… (Enter)" enterkeyhint="send"><button id="chatSend">Enviar</button></form>
@@ -1077,7 +1087,7 @@ function mouthPos(av,out){const R=av.userData.rig,B=R.bones;const h=B.head;h.get
   _fw.set(0,0,1).applyQuaternion(_qq);_up.set(0,1,0);if(!R.mo){R.mo=R.ug?[.055,.095]:[.07,.1]}out.addScaledVector(_up,R.mo[0]).addScaledVector(_fw,R.mo[1]);
   // follow head tilt
   const hq=new THREE.Quaternion();h.getWorldQuaternion(hq);return out}
-function overlay(av,sit,sm,t,ph,dt,mv,drop,k){const u=av.userData,R=u.rig;if(!R)return;const B=R.bones;const T=(kk,x,y,z,a)=>turn(av,B[kk],x,y,z,a);
+function overlay(av,sit,sm,t,ph,dt,mv,drop,k){const u=av.userData,R=u.rig;if(!R)return;const B=R.bones;const BJ=u.blj;if(BJ){sm=9;SML[9]=BJ.L;SMR[9]=BJ.r;SMF[9]=BJ.f}const T=(kk,x,y,z,a)=>turn(av,B[kk],x,y,z,a);
   if(sit&&!u.chair){u.chair=makeChair(CHAIRC[(u.cid=u.cid??Math.floor(Math.random()*CHAIRC.length))]);u.chair.position.z=-.06;av.add(u.chair)}if(u.chair)u.chair.visible=!!sit;if(!sit){u.sx=u.sz=null}
   if(sit&&R.curName==='Sit'){const b=Math.abs(Math.sin(ph*Math.PI))*(drop?1:.3);T('head',1,0,0,b*.3);
     // put the hips on the seat: lower or raise the body, then slide the chair under the hips
@@ -1087,7 +1097,7 @@ function overlay(av,sit,sm,t,ph,dt,mv,drop,k){const u=av.userData,R=u.rig;if(!R)
     const b=Math.abs(Math.sin(ph*Math.PI))*(drop?1:.35);R.root.position.y=(R.y0||0)-(u.hipH-.5);R.root.position.z=-.02;R.root.position.x=0;R.root.rotation.y=0;av.updateMatrixWorld(true);
     T('ull',1,0,0,-1.5);T('ulr',1,0,0,-1.5);T('ull',0,1,0,.14);T('ulr',0,1,0,-.14);T('lll',1,0,0,1.5);T('llr',1,0,0,1.5);
     T('chest',1,0,0,-.12+b*.25);T('head',1,0,0,b*.35);{av.updateMatrixWorld(true);const hp=new THREE.Vector3();B.hips.getWorldPosition(hp);av.worldToLocal(hp);if(u.chair)u.chair.position.set(hp.x,0,hp.z-.02)}T('ual',1,0,0,-.3);T('lal',1,0,0,-.9);if(!sm){T('uar',1,0,0,-.3);T('lar',1,0,0,-.9)}}
-  if(!u.joint||u.jSz!==sm){if(u.joint)av.remove(u.joint);u.joint=sm?makeJoint(sm):null;u.jSz=sm;if(u.joint)av.add(u.joint)}
+  {const jk=sm===9?'b'+Math.round(BJ.L*120)+'_'+Math.round(BJ.r*900):sm;if(!u.joint||u.jSz!==jk){if(u.joint)av.remove(u.joint);u.joint=sm?makeJoint(sm):null;u.jSz=jk;if(u.joint)av.add(u.joint)}}
   if(!sm)return;
   if(!sit&&R.snapR){[B.uar,B.lar,B.wr].forEach((b,i)=>{if(b&&R.snapR[i])b.quaternion.copy(R.snapR[i])});av.updateMatrixWorld(true)}
   u.smOff=u.smOff??Math.random()*7;const c=u.smC!=null?u.smC:((t+u.smOff)%7)/7;const S=THREE.MathUtils.smoothstep;const m=S(c,0,.14)*(1-S(c,.34,.46));
@@ -1117,7 +1127,7 @@ function overlay(av,sit,sm,t,ph,dt,mv,drop,k){const u=av.userData,R=u.rig;if(!R)
     for(let i=0;i<n;i++)SMOKE.emit(_mo.x+_fw.x*.03,_mo.y-.02,_mo.z+_fw.z*.03,_fw.x*(.55+Math.random()*.3)*Math.sqrt(f)+(Math.random()-.5)*.15,.08+Math.random()*.12,_fw.z*(.55+Math.random()*.3)*Math.sqrt(f)+(Math.random()-.5)*.15,.07*Math.sqrt(f)*(.6+w),3.4+f*.5,6,.55)}}
 // arm angles for smoking: [shoulder fwd, shoulder in, shoulder side, elbow, +fwd raise, +side raise, +elbow raise]
 const SMA={ug:[-.35,.55,.25,-1.25,-.56,-.54,-.75],cl:[-.35,.55,.25,-1.25,-.75,-.33,-.4]};
-function poseX(av,e,ph,bt,mv,t,dt,sit,sm,drop,k){const s=sit&&!mv;pose(av,s?'__sit':e,ph,bt,mv,t,dt);{const R=av.userData.rig;if(R&&R.hh)R.hh.scale.setScalar(.001)}if(av.userData.rig){overlay(av,s,sm|0,t,ph,dt,mv,drop,k);if(av.userData.act)actOverlay(av)}}
+function poseX(av,e,ph,bt,mv,t,dt,sit,sm,drop,k){const s=sit&&!mv;pose(av,s?'__sit':e,ph,bt,mv,t,dt);{const R=av.userData.rig;if(R&&R.hh)R.hh.scale.setScalar(.001)}if(av.userData.rig){overlay(av,s,sm|0,t,ph,dt,mv,drop,k);if(av.userData.blr)rollOverlay(av,t,av.userData.blr.g);else if(av.userData.bowl)av.userData.bowl.visible=false;if(av.userData.act)actOverlay(av)}}
 
 // rotate a bone about an axis given in the character's own frame (x = its left, y = up, z = forward)
 const _q=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_bq=new THREE.Quaternion(),_aq=new THREE.Quaternion(),_ax=new THREE.Vector3();
@@ -1806,13 +1816,66 @@ let boothDJ=null;function makeBooth(){if(boothDJ)scene.remove(boothDJ);boothDJ=b
  for(const n of npcs.slice(0,6))if(!n.sit&&Math.random()<.5)n.sm=1}
 function refreshAll(){try{rebuildMe()}catch(e){console.error(e)}for(const n of npcs){const p=n.av.position.clone(),r=n.av.rotation.y;let na;try{na=buildAvatar(n.c,'',false)}catch(e){console.error(e);continue}scene.remove(n.av);n.av=na;n.av.position.copy(p);n.av.rotation.y=r;n.av.userData.tag.visible=false;scene.add(n.av)}makeBooth();for(const r of remotes.values())r.key=''}
 
+/* ---------- Bolar e interar: one player rolls with a bowl, the others near add grams ("intera"), the joint grows; lit, it burns
+   down with time and can be passed from hand to hand; the one holding it can throw it away ---------- */
+const BL={s:0,g:1,id:'',t0:0,f0:1,d:0,giv:{},from:{},gave:{},it:null,ps:null,seen:new Set(),ui:''};
+const myUidB=()=>myId||localId;const blNew=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const blTotal=()=>Math.min(50,1+Object.values(BL.giv).reduce((a,b)=>a+b,0));
+const blRem=b=>b&&b.s===2?Math.max(0,Math.min(1,(+b.f0||0)-(Date.now()-(+b.t0||0))/Math.max(1,+b.d||1))):1;
+function blPub(){return BL.s?{s:BL.s,g:BL.s===1?blTotal():BL.g,id:BL.id,t0:BL.t0,f0:+BL.f0.toFixed(3),d:BL.d}:0}
+function blDims(g,rem){g=Math.max(1,Math.min(50,g));const L=Math.min(.72,.085*(1+(g-1)*.3)),r=Math.min(.06,.0075*(1+(g-1)*.18)),f=Math.min(4.2,1+(g-1)*.33);return{L:L*(.3+.7*rem),r,f}}
+function blClean(b){if(!b||typeof b!=='object'||!(b.s===1||b.s===2)||typeof b.id!=='string')return null;return{s:b.s,g:Math.max(1,Math.min(50,+b.g|0)),id:b.id.slice(0,24),t0:+b.t0||0,f0:Math.max(0,Math.min(1,+b.f0||0)),d:Math.max(1000,Math.min(900000,+b.d||60000))}}
+function blToggle(){if(mode!=='play')return;if(BL.s){$('blPanel').classList.toggle('hide');BL.ui='';blRender();return}blStart()}
+function blStart(){Object.assign(BL,{s:1,g:1,id:blNew(),giv:{},from:{},t0:0,f0:1,d:0});if(me.smk)setSmk(0);smkEl.classList.add('hide');$('blPanel').classList.remove('hide');BL.ui='';blRender();pushPresence(true);toast('Bolando. Quem chegar perto pode interar')}
+function blLight(){if(BL.s!==1)return;BL.g=blTotal();BL.s=2;BL.t0=Date.now();BL.f0=1;BL.d=Math.min(600000,(50+25*BL.g)*1000);BL.ui='';blRender();pushPresence(true);toast('Aceso: '+BL.g+' g')}
+function blDrop(){BL.s=0;BL.ui='';$('blPanel').classList.add('hide');blRender();pushPresence(true)}
+function blPass(uid,nm){if(BL.s!==2)return;BL.ps={to:uid,id:blNew(),g:BL.g,f:+blRem(BL).toFixed(3),d:BL.d,at:Date.now()};BL.s=0;BL.ui='';$('blPanel').classList.add('hide');blRender();pushPresence(true);toast('Você passou o baseado pra '+nm)}
+function blNear(maxD){const out=[];for(const r of remotes.values()){if(!r.av||!r.uid)continue;const d=r.pos.distanceTo(me.pos);if(d<=maxD)out.push([d,r])}return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+// someone else's presence: their joint, their intera on my bowl, a joint passed to me
+function blRemote(r,p,uid,nm){r.bl=blClean(p.bl);
+  const it=p.it;if(BL.s===1&&it&&typeof it==='object'&&it.id===BL.id&&it.to===myUidB()){const n=Math.max(0,Math.min(49,+it.n|0)),had=BL.giv[uid]||0;if(n>had&&blTotal()<50){BL.giv[uid]=n;BL.from[uid]=nm;spawnReact(me.av,8);toast(nm+' interou +'+(n-had)+' g');BL.ui='';blRender();pushPresence(true)}}
+  const ps=p.ps;if(ps&&typeof ps==='object'&&ps.to===myUidB()&&typeof ps.id==='string'&&!BL.seen.has(ps.id)&&Math.abs(Date.now()-(+ps.at||0))<20000){BL.seen.add(ps.id);
+    if(BL.s){toast(nm+' tentou te passar o baseado, mas você já está com um');return}
+    Object.assign(BL,{s:2,g:Math.max(1,Math.min(50,+ps.g|0)),id:ps.id,t0:Date.now(),f0:Math.max(0,Math.min(1,+ps.f||0)),d:Math.max(1000,Math.min(900000,+ps.d||60000)),giv:{},from:{}});
+    if(me.smk)setSmk(0);$('blPanel').classList.remove('hide');BL.ui='';blRender();pushPresence(true);toast(nm+' passou o baseado pra você')}}
+function blInterar(r){if(!r||!r.bl||r.bl.s!==1)return;const k=r.bl.id,n=(BL.gave[k]||0)+1;if(r.bl.g>=50){toast('Esse já está no limite');return}BL.gave[k]=n;BL.it={to:r.uid,id:k,n,at:Date.now()};spawnReact(r.av,8);pushPresence(true)}
+$('itBtn').onclick=()=>{const r=BL.itR;if(r)blInterar(r)};
+$('blPanel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='light')blLight();else if(a==='drop'){if(BL.s===1||confirm('Descartar o baseado?'))blDrop()}else if(a==='pass'){BL.ui=BL.ui==='pass'?'':'pass';blRender()}else if(a==='to'){const r=[...remotes.values()].find(x=>x.uid===b.dataset.u);if(r)blPass(r.uid,r.nm||'raver')}else if(a==='min')$('blPanel').classList.add('hide')};
+function blRender(){const el=$('blPanel');$('reacts').querySelector('[data-x=bol]')?.classList.toggle('on',!!BL.s);if(!BL.s){el.innerHTML='';el.classList.add('hide');return}
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(BL.s===1){const g=blTotal(),who=Object.keys(BL.giv).map(k=>esc(BL.from[k]||'raver')+' '+BL.giv[k]+' g');
+    el.innerHTML=`<h4>Bolando</h4><div class="g">${g} g</div><div class="who">${who.length?'Intera: '+who.join(', '):'Seu 1 g na cuia. Quem chegar perto pode interar.'}</div><div class="row"><button class="go" data-a="light">Acender</button><button data-a="drop">Descartar</button></div>`;return}
+  const rem=blRem(BL),near=BL.ui==='pass'?blNear(4):[];
+  el.innerHTML=`<h4>Baseado aceso</h4><div class="g">${BL.g} g</div><div class="bar"><i style="width:${Math.round(rem*100)}%"></i></div><div class="row"><button class="ps" data-a="pass">Passar</button><button data-a="drop">Descartar</button></div>`
+    +(BL.ui==='pass'?`<div class="list">${near.length?near.map(r=>`<button data-a="to" data-u="${esc(r.uid)}">Passar pra ${esc(r.nm||'raver')}</button>`).join(''):'<div class="who">Chegue perto de alguém pra passar.</div>'}</div>`:'')}
+// every frame: my joint burns, poses follow the joints and bowls, the intera button appears next to someone rolling
+function blTick(){const me_u=me.av&&me.av.userData;if(!me_u)return;
+  if(BL.s===2){const rem=blRem(BL);if(rem<=0){BL.s=0;BL.ui='';blRender();pushPresence(true);toast('O baseado acabou')}
+    else if((performance.now()|0)%500<20&&BL.ui!=='pass'){const i=$('blPanel').querySelector('.bar i');if(i)i.style.width=Math.round(rem*100)+'%'}}
+  me_u.blr=BL.s===1?{g:blTotal()}:null;me_u.blj=BL.s===2?blDims(BL.g,blRem(BL)):null;
+  for(const r of remotes.values()){if(!r.av)continue;const u=r.av.userData;u.blr=r.bl&&r.bl.s===1?{g:r.bl.g}:null;u.blj=r.bl&&r.bl.s===2&&blRem(r.bl)>0?blDims(r.bl.g,blRem(r.bl)):null}
+  let best=null;if(mode==='play'&&BL.s!==1){for(const r of blNear(3.5))if(r.bl&&r.bl.s===1){best=r;break}}
+  const b=$('itBtn');if(!best){if(!b.classList.contains('hide'))b.classList.add('hide');BL.itR=null;return}
+  BL.itR=best;const mine=BL.gave[best.bl.id]||0,txt=`Interar com ${best.nm||'raver'} · +1 g`+'|'+mine+'|'+best.bl.g;if(b.dataset.t!==txt){b.dataset.t=txt;b.textContent='';b.append(`Interar com ${best.nm||'raver'} · +1 g`);const sm=document.createElement('small');sm.textContent=`Você já deu ${mine} g · na cuia: ${best.bl.g} g`;b.append(sm)}
+  if(b.classList.contains('hide')&&$('blPanel').classList.contains('hide'))b.classList.remove('hide');else if(!$('blPanel').classList.contains('hide'))b.classList.add('hide')}
+// the bowl (cuia) held in the left hand, the herb inside growing with the grams, the right hand picking over it
+function makeBowl(){const g=new THREE.Group();const cu=new THREE.Mesh(new THREE.SphereGeometry(.068,18,10,0,Math.PI*2,Math.PI*.5,Math.PI*.5),new THREE.MeshLambertMaterial({color:0x7a4a26,side:THREE.DoubleSide}));g.add(cu);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.067,.005,6,22),new THREE.MeshLambertMaterial({color:0x5a3418}));rim.rotation.x=Math.PI/2;g.add(rim);
+  const herb=new THREE.Mesh(new THREE.SphereGeometry(.058,14,8,0,Math.PI*2,0,Math.PI*.5),new THREE.MeshLambertMaterial({color:0x4f8a2e}));herb.scale.y=.25;herb.position.y=-.03;g.add(herb);
+  g.userData.herb=herb;return g}
+const _bw=new THREE.Vector3(),_bw2=new THREE.Vector3();
+function rollOverlay(av,t,g){const u=av.userData,R=u.rig,B=R.bones;const T=(k,x,y,z,a)=>{if(B[k])turn(av,B[k],x,y,z,a)};
+  T('ual',1,0,0,-.18);T('uar',1,0,0,-.18);T('ual',0,0,1,-.2);T('uar',0,0,1,.2);T('lal',1,0,0,-1.0);T('lar',1,0,0,-1.12+.14*Math.sin(t*11));T('lar',0,1,0,.12*Math.sin(t*6.3));T('head',1,0,0,.3);
+  av.updateMatrixWorld(true);if(!u.bowl){u.bowl=makeBowl();av.add(u.bowl)}u.bowl.visible=true;gripPos(av,1,_bw);gripPos(av,0,_bw2);_bw.lerp(_bw2,.25);av.worldToLocal(_bw);u.bowl.position.set(_bw.x,_bw.y+.02,_bw.z+.03);u.bowl.rotation.set(0,0,0);
+  const k=Math.min(1,(g||1)/12);u.bowl.userData.herb.scale.set(.6+.4*k,.18+.55*k,.6+.4*k);u.bowl.userData.herb.position.y=-.035+.02*k}
 /* ---------- remote players ---------- */
 const remotes=new Map();
 function remoteFor(peer){let r=remotes.get(peer.peer);const p=peer.presence||{};const c=cleanCfg(p.c);const nm=String(p.n||'raver').slice(0,16);const uid=peer.by||(typeof p.uid==='string'?p.uid:null);const isDJ=isCrew(uid);const nc=ncOk(p.nc)?p.nc:0;const key=JSON.stringify(c)+nm+isDJ+'|'+nc;
   if(!r){r={av:null,key:'',pos:new THREE.Vector3(),tp:new THREE.Vector3(),rot:0,tr:0,e:'stomp',mv:false};remotes.set(peer.peer,r)}
   if(r.key!==key){if(r.av)scene.remove(r.av);r.av=buildAvatar(c,nm,isDJ);if(nc)setTag(r.av,nm,isDJ,nc);scene.add(r.av);r.key=key;if(Array.isArray(p.p)){r.pos.set(+p.p[0]||0,0,+p.p[1]||0)}}
   r.stg=p.stg===1;if(Array.isArray(p.p)){const x=+p.p[0],z=+p.p[1];if(r.stg)r.tp.set(Math.max(-1.3,Math.min(1.3,x||0)),STAGE_DJ_Y,STZ+STAGE_DJ_Z);else if(isFinite(x)&&isFinite(z))r.tp.set(clampX(x),0,z)}
-  if(isFinite(+p.r))r.tr=+p.r;r.e=(EMOTES.some(e=>e[0]===p.e)||(ADM_EMOTES.some(e=>e[0]===p.e)&&adminIds.includes(uid)))?p.e:'stomp';r.mv=!!p.m;r.uid=uid;r.rg=r.e==='pisada'?cleanRing(p.rg):null;r.o=Number.isInteger(p.o)&&p.o>=0&&p.o<PROPS.length?p.o:0;r.sit=p.st===1;r.sm=Number.isInteger(p.sm)&&p.sm>=0&&p.sm<4?p.sm:0;
+  if(isFinite(+p.r))r.tr=+p.r;r.e=(EMOTES.some(e=>e[0]===p.e)||(ADM_EMOTES.some(e=>e[0]===p.e)&&adminIds.includes(uid)))?p.e:'stomp';r.mv=!!p.m;r.uid=uid;r.rg=r.e==='pisada'?cleanRing(p.rg):null;r.o=Number.isInteger(p.o)&&p.o>=0&&p.o<PROPS.length?p.o:0;r.sit=p.st===1;r.sm=Number.isInteger(p.sm)&&p.sm>=0&&p.sm<4?p.sm:0;r.nm=nm;blRemote(r,p,uid||peer.peer,nm);
   if(p.say&&typeof p.say==='object'&&typeof p.say.t==='string'&&+p.say.at>(r.sayAt||0)){r.sayAt=+p.say.at;if(Date.now()-r.sayAt<15000){const tx=p.say.t.slice(0,120);sayBubble(r.av,tx);chatAdd(nm,tx)}}
   if(p.re&&typeof p.re==='object'&&+p.re.at>(r.reAt||0)){r.reAt=+p.re.at;if(Date.now()-r.reAt<5000)spawnReact(r.av,+p.re.k|0)}
   return r}
@@ -1953,7 +2016,7 @@ const emEl=$('emotes');
 const ALLEMO=[...EMOTES.map(e=>[...e,0]),...ADM_EMOTES.map(e=>[...e,1])];let EMO_ORDER=ALLEMO.map(e=>e[0]);
 try{const o=JSON.parse(localStorage.getItem('rmEmoOrder')||'null');if(Array.isArray(o)){const ok=o.filter(k=>ALLEMO.some(e=>e[0]===k));EMO_ORDER=[...new Set([...ok,...EMO_ORDER])]}}catch(e){}
 function visEmo(){return EMO_ORDER.filter(k=>{const e=ALLEMO.find(x=>x[0]===k);return e&&(!e[2]||canEdit)})}
-function buildEmotes(){const vis=visEmo();emEl.innerHTML=`<button id="emoX" aria-label="Recolher danças">✕</button><div class="emoHint">Segure uma dança e arraste pra trocar o número</div>`+`<button data-x="sit" title="Sentar na cadeira (X)" aria-label="Sentar"><small>X</small>${SIT_SVG}<span>Sentar</span></button><button data-x="smk" title="Fumar (F)" aria-label="Fumar"><small>F</small>${SMK_SVG}<span>Fumar</span></button>`+
+function buildEmotes(){const vis=visEmo();emEl.innerHTML=`<button id="emoX" aria-label="Recolher danças">✕</button><div class="emoHint">Segure uma dança e arraste pra trocar o número</div>`+
   vis.map((k,i)=>{const e=ALLEMO.find(x=>x[0]===k);return `<button data-e="${k}"${e[2]?' class="adm"':''} title="${e[1]}${e[2]?' (admin)':''}" aria-label="${e[1]}"><small>${i<10?(i+1)%10:(e[2]?'★':'')}</small>${poseIcon(k)}<span>${e[1]}</span></button>`}).join('');
   for(const b of emEl.children)if(b.dataset.e)b.classList.toggle('on',b.dataset.e===me.emote)}
 buildEmotes();
@@ -1969,15 +2032,18 @@ buildEmotes();
  emEl.addEventListener('contextmenu',e=>{if(e.target.closest('button[data-e]'))e.preventDefault()});
  emEl.addEventListener('click',e=>{if(suppress){e.stopImmediatePropagation();e.preventDefault()}},true)}
 if(innerWidth<700)document.body.classList.add('emoMin');$('emoTog').onclick=()=>document.body.classList.remove('emoMin');
-emEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='emoX'){document.body.classList.add('emoMin');return}if(b.dataset.x==='sit')toggleSit();else if(b.dataset.x==='smk'){smkEl.classList.toggle('hide');renderSmk()}else setEmote(b.dataset.e)};
+emEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='emoX'){document.body.classList.add('emoMin');return}if(b.dataset.e)setEmote(b.dataset.e)};
+const BOL_SVG=`<svg viewBox="0 0 28 36" width="26" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 17C4 25 9 29 14 29C19 29 24 25 24 17Z" fill="currentColor" fill-opacity=".25"/><path d="M6 17C9 14 12 16 14 14C16 16 19 13 22 17" stroke="#8ef08a" stroke-width="2"/><path d="M19 6L15 13" stroke-width="2"/><circle cx="15" cy="14" r="1.2" fill="#8ef08a" stroke="none"/></svg>`;
+$('reacts').innerHTML=`<button data-x="sit" title="Sentar na cadeira (X)" aria-label="Sentar"><small>X</small>${SIT_SVG}<span>Sentar</span></button><button data-x="smk" title="Fumar (F)" aria-label="Fumar"><small>F</small>${SMK_SVG}<span>Fumar</span></button><button data-x="bol" title="Bolar um baseado (B)" aria-label="Bolar"><small>B</small>${BOL_SVG}<span>Bolar</span></button>`;
+$('reacts').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='sit')toggleSit();else if(b.dataset.x==='smk'){$('blPanel').classList.add('hide');smkEl.classList.toggle('hide');renderSmk()}else if(b.dataset.x==='bol')blToggle()};
 function setEmote(e){if(ADM_EMOTES.some(x=>x[0]===e)&&!canEdit)return;me.emote=e;{const n=EMOTES.find(x=>x[0]===e)||ADM_EMOTES.find(x=>x[0]===e);const tg=document.getElementById('emoTog');if(tg&&n)tg.textContent='Danças · '+n[1]}for(const b of emEl.children)if(b.dataset.e)b.classList.toggle('on',b.dataset.e===e);pushPresence()}
 me.sit=0;me.smk=0;const smkEl=$('smkPick');smkEl.innerHTML=SMK.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');
-function renderSit(){const b=emEl.querySelector('[data-x=sit]');b.classList.toggle('on',!!me.sit);b.querySelector('span').textContent=me.sit?'Levantar':'Sentar'}
-function renderSmk(){for(const b of smkEl.children)b.classList.toggle('on',+b.dataset.i===me.smk);const b=emEl.querySelector('[data-x=smk]');b.classList.toggle('on',!!me.smk);b.querySelector('span').textContent=me.smk?['','Normal','Grande','Gigante'][me.smk]:'Fumar'}
+function renderSit(){const b=$('reacts').querySelector('[data-x=sit]');b.classList.toggle('on',!!me.sit);b.querySelector('span').textContent=me.sit?'Levantar':'Sentar'}
+function renderSmk(){for(const b of smkEl.children)b.classList.toggle('on',+b.dataset.i===me.smk);const b=$('reacts').querySelector('[data-x=smk]');b.classList.toggle('on',!!me.smk);b.querySelector('span').textContent=me.smk?['','Normal','Grande','Gigante'][me.smk]:'Fumar'}
 function toggleSit(){me.sit=me.sit?0:1;renderSit();pushPresence(true)}
 function setSmk(i){me.smk=i;renderSmk();pushPresence(true)}
 smkEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;setSmk(+b.dataset.i);smkEl.classList.add('hide')};
-addEventListener('keydown',e=>{if(mode!=='play'||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='x')toggleSit();else if(k==='f')setSmk((me.smk+1)%4)});
+addEventListener('keydown',e=>{if(mode!=='play'||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='x')toggleSit();else if(k==='f')setSmk((me.smk+1)%4);else if(k==='b')blToggle()});
 setEmote('stomp');
 
 /* ---------- creator UI ---------- */
@@ -2100,7 +2166,7 @@ function updateDJButton(){const ch=currentChooser();const mine=ch.list.includes(
 setInterval(updateDJButton,3000);
 
 function pushPresence(force){if(!room||mode!=='play'||banned)return;const now=performance.now();if(!force&&now-(pushPresence.t||0)<110)return;pushPresence.t=now;
-  room.presence({n:nick,c:cfg,p:[+me.pos.x.toFixed(2),+me.pos.z.toFixed(2)],r:+me.rot.toFixed(2),e:me.emote,m:me.moving||me.rgW?1:0,rg:me.ring||null,o:me.obj,stg:me.stg?1:0,st:me.sit?1:0,sm:me.smk|0,say:me.say||null,re:me.re||null,nc:myNc,uid:myId||localId}).catch(()=>{})}
+  room.presence({n:nick,c:cfg,p:[+me.pos.x.toFixed(2),+me.pos.z.toFixed(2)],r:+me.rot.toFixed(2),e:me.emote,m:me.moving||me.rgW?1:0,rg:me.ring||null,o:me.obj,stg:me.stg?1:0,st:me.sit?1:0,sm:me.smk|0,bl:blPub(),it:BL.it,ps:BL.ps,say:me.say||null,re:me.re||null,nc:myNc,uid:myId||localId}).catch(()=>{})}
 
 let lastDropSeen=0;
 async function connect(){
@@ -2469,12 +2535,11 @@ $('btnChat').onclick=()=>$('chatBar').classList.contains('on')?closeChat():openC
 addEventListener('keydown',e=>{if(mode!=='play')return;if(e.key==='Enter'&&e.target.tagName!=='INPUT'){e.preventDefault();openChat()}else if(e.key==='Escape')closeChat();else if((e.key==='c'||e.key==='C')&&e.target.tagName!=='INPUT')cycleCam()});
 
 /* ---------- reactions floating up over the head ---------- */
-const REACTS=['🔥','❤️','🙌','💧','😂','🫶','⚡','👽'];const reactTex={};const floating=[];
+const REACTS=['🔥','❤️','🙌','💧','😂','🫶','⚡','👽','🌿'];const reactTex={};const floating=[];
 function reactSprite(k){if(!reactTex[k]){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='96px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(REACTS[k],64,70);reactTex[k]=new THREE.CanvasTexture(cv)}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:reactTex[k],transparent:true,depthWrite:false}));sp.scale.set(.45,.45,1);return sp}
 function spawnReact(av,k){if(!av||!(k>=0&&k<REACTS.length))return;for(let n=0;n<3;n++){const sp=reactSprite(k);sp.position.set((Math.random()-.5)*.5,2.1+n*.12,0);av.add(sp);floating.push({sp,av,t0:performance.now()+n*120,vx:(Math.random()-.5)*.3})}}
-$('reacts').innerHTML=REACTS.map((e,i)=>`<button data-k="${i}" aria-label="Reagir">${e}</button>`).join('');
-let lastReact=0;$('reacts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=Date.now();if(n-lastReact<500)return;lastReact=n;const k=+b.dataset.k;me.re={k,at:n};spawnReact(me.av,k);pushPresence(true)};
+
 function updReacts(){const now=performance.now();for(let i=floating.length-1;i>=0;i--){const f=floating[i];const u=(now-f.t0)/1800;if(u<0){f.sp.visible=false;continue}f.sp.visible=true;f.sp.position.y+=.012;f.sp.position.x+=f.vx*.01;f.sp.material.opacity=1-u;if(u>=1){f.av.remove(f.sp);f.sp.material.dispose();floating.splice(i,1)}}}
 
 /* ---------- camera modes ---------- */
@@ -2553,11 +2618,11 @@ function step(){
   ringTick(t,dt);
   if(!me.stg)me.pos.y=0;if(!canStage()&&me.stg)goStage(false);if((performance.now()|0)%10<2)renderStage();
   me.av.position.copy(me.pos);let ry=me.av.rotation.y;let d=me.rot-ry;d=Math.atan2(Math.sin(d),Math.cos(d));me.av.rotation.y=ry+d*Math.min(1,dt*10);
-  if(me.moving&&me.sit){me.sit=0;renderSit();pushPresence(true)}const em=mode==='creator'?'idle':dropping&&!me.ring?'bang':me.emote;poseX(me.av,em,B.phase,B.beats,me.moving||!!me.rgW,t,dt,me.sit,me.smk,dropping);
+  if(me.moving&&me.sit){me.sit=0;renderSit();pushPresence(true)}blTick();const em=mode==='creator'?'idle':BL.s===1?'idle':dropping&&!me.ring?'bang':me.emote;poseX(me.av,em,B.phase,B.beats,me.moving||!!me.rgW,t,dt,me.sit,me.smk,dropping);
   for(const n of npcs){const ph=(B.phase+n.off*.15)%1;const e=dropping?'bang':((Math.floor(t/n.sw+n.off*9)%7===0)?'maos':n.e);poseX(n.av,e,ph,B.beats,false,t+n.off*10,dt,n.sit,n.sm,dropping)}
   {let up=!!me.stg;for(const r of remotes.values())if(r.stg)up=true;boothDJ.visible=!up}if(boothDJ.visible)pose(boothDJ,dropping?'bang':'stomp',B.phase,B.beats,false,t,dt);
   {const vis=mode!=='creator';for(const n of npcs)n.av.visible=vis;for(const r of remotes.values())if(r.av)r.av.visible=vis;boothDJ.visible=boothDJ.visible&&vis}
-  for(const r of remotes.values()){if(!r.av)continue;r.pos.lerp(r.tp,Math.min(1,dt*8));r.av.position.copy(r.pos);let dd=r.tr-r.av.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));r.av.rotation.y+=dd*Math.min(1,dt*8);const mv=r.rg?!!r.rgW:r.mv&&r.pos.distanceTo(r.tp)>.05;poseX(r.av,dropping&&!r.rg?'bang':r.e,B.phase,B.beats,mv,t,dt,r.sit,r.sm,dropping)}
+  for(const r of remotes.values()){if(!r.av)continue;r.pos.lerp(r.tp,Math.min(1,dt*8));r.av.position.copy(r.pos);let dd=r.tr-r.av.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));r.av.rotation.y+=dd*Math.min(1,dt*8);const mv=r.rg?!!r.rgW:r.mv&&r.pos.distanceTo(r.tp)>.05;poseX(r.av,r.bl&&r.bl.s===1?'idle':dropping&&!r.rg?'bang':r.e,B.phase,B.beats,mv,t,dt,r.sit,r.sm,dropping)}
   {const kk2=Math.min(1,B.k);updProp(me.av,me.obj,t,kk2,me.smk?1:0);for(const n of npcs)updProp(n.av,n.o||0,t+n.off*3,kk2,n.sm?1:0);for(const r of remotes.values())updProp(r.av,r.o||0,t,kk2,r.sm?1:0);SMOKE.mat.uniforms.uH.value=renderer.domElement.height;SMOKE.mat.uniforms.uTint.value.set(0xe4e0f4).lerp(new THREE.Color((VJ_PALS[U.uPal.value]||VJ_PALS[0])[1]),.18);SMOKE.update(dt,t);
    const nowP=performance.now();for(const a of [me.av,...[...remotes.values()].map(r=>r.av)]){if(a&&a.userData.bubble&&nowP-a.userData.bubbleT>7000){a.remove(a.userData.bubble);a.userData.bubble=null}}}
   {const PC=VJ_PALS[U.uPal.value]||VJ_PALS[0],bl=(1-U.uBlack.value)*(1-DAY),kq=B.free?.4+.3*Math.sin(t*2):Math.min(1,B.k);
