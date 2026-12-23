@@ -1666,11 +1666,43 @@ function remoteFor(peer){let r=remotes.get(peer.peer);const p=peer.presence||{};
   if(!r){r={av:null,key:'',pos:new THREE.Vector3(),tp:new THREE.Vector3(),rot:0,tr:0,e:'stomp',mv:false};remotes.set(peer.peer,r)}
   if(r.key!==key){if(r.av)scene.remove(r.av);r.av=buildAvatar(c,nm,isDJ);if(nc)setTag(r.av,nm,isDJ,nc);scene.add(r.av);r.key=key;if(Array.isArray(p.p)){r.pos.set(+p.p[0]||0,0,+p.p[1]||0)}}
   r.stg=p.stg===1;if(Array.isArray(p.p)){const x=+p.p[0],z=+p.p[1];if(r.stg)r.tp.set(Math.max(-1.3,Math.min(1.3,x||0)),STAGE_DJ_Y,STZ+STAGE_DJ_Z);else if(isFinite(x)&&isFinite(z))r.tp.set(clampX(x),0,z)}
-  if(isFinite(+p.r))r.tr=+p.r;r.e=(EMOTES.some(e=>e[0]===p.e)||(ADM_EMOTES.some(e=>e[0]===p.e)&&adminIds.includes(uid)))?p.e:'stomp';r.mv=!!p.m;r.uid=uid;r.o=Number.isInteger(p.o)&&p.o>=0&&p.o<PROPS.length?p.o:0;r.sit=p.st===1;r.sm=Number.isInteger(p.sm)&&p.sm>=0&&p.sm<4?p.sm:0;
+  if(isFinite(+p.r))r.tr=+p.r;r.e=(EMOTES.some(e=>e[0]===p.e)||(ADM_EMOTES.some(e=>e[0]===p.e)&&adminIds.includes(uid)))?p.e:'stomp';r.mv=!!p.m;r.uid=uid;r.rg=r.e==='pisada'?cleanRing(p.rg):null;r.o=Number.isInteger(p.o)&&p.o>=0&&p.o<PROPS.length?p.o:0;r.sit=p.st===1;r.sm=Number.isInteger(p.sm)&&p.sm>=0&&p.sm<4?p.sm:0;
   if(p.say&&typeof p.say==='object'&&typeof p.say.t==='string'&&+p.say.at>(r.sayAt||0)){r.sayAt=+p.say.at;if(Date.now()-r.sayAt<15000){const tx=p.say.t.slice(0,120);sayBubble(r.av,tx);chatAdd(nm,tx)}}
   if(p.re&&typeof p.re==='object'&&+p.re.at>(r.reAt||0)){r.reAt=+p.re.at;if(Date.now()-r.reAt<5000)spawnReact(r.av,+p.re.k|0)}
   return r}
 const clampX=x=>Math.max(-40,Math.min(40,x));
+
+/* ---------- Pisada in a circle: whoever dances it close by shares one tight turning ring, everyone facing its centre ---------- */
+// a ring is {x,z: centre, a: phase, o: id of who opened it, j: when this dancer joined, k: this dancer}. Every client works out all the places itself, so nothing is streamed while it turns
+const RINGID=Math.random().toString(36).slice(2,10),RINGW=.36,RINGNEAR=7;let ringTold=false;
+// about .9 m from shoulder to shoulder; alone there is no ring to walk
+const ringR=N=>N<2?0:Math.max(.65,.45/Math.sin(Math.PI/N)),ringT=()=>(Date.now()/1000*RINGW)%(Math.PI*2);
+function cleanRing(g){if(!g||typeof g!=='object')return null;const x=+g.x,z=+g.z,a=+g.a,j=+g.j;if(![x,z,a,j].every(isFinite)||typeof g.o!=='string'||typeof g.k!=='string'||Math.hypot(x,z)>40)return null;return{x,z,a,j,o:g.o.slice(0,12),k:g.k.slice(0,12)}}
+// solid things on the floor [x, z, radius]: the sculpture in the middle, the bonfire camp, the front columns
+const RINGOBS=[[0,5,2.7],[0,27,4.6],[-12,-13.5,1.9],[12,-13.5,1.9]];
+// a clear centre near (x,z), or null when there is none within reach
+function ringSpot(x,z,px,pz){const R=1.4;for(let k=0;k<12;k++){let ok=true;for(const [ox,oz,r] of RINGOBS){let dx=x-ox,dz=z-oz;const d=Math.hypot(dx,dz),m=r+R;if(d<m-.01){ok=false;if(d<.05){dx=px-ox;dz=pz-oz}const l=Math.hypot(dx,dz)||1;x=ox+dx/l*m;z=oz+(l?dz/l:1)*m}}
+    if(z<STZ+5.6+R){z=STZ+5.6+R;}const l=Math.hypot(x,z*.85),m=19-R;if(l>m+.01){ok=false;x*=m/l;z*=m/l}if(ok)break}return Math.hypot(x-px,z-pz)<6?[x,z]:null}
+// walk to the place when far from it, then stay glued to it; returns the heading to face
+function ringStep(o,pos,tx,tz,face,dt){const dx=tx-pos.x,dz=tz-pos.z,d=Math.hypot(dx,dz);o.rgW=o.rgW?d>.25:d>.8;if(o.rgW){const s=Math.min(d,2.8*dt);pos.x+=dx/d*s;pos.z+=dz/d*s;return Math.atan2(dx,dz)}const f=Math.min(1,dt*6);pos.x+=dx*f;pos.z+=dz*f;return face}
+function ringTick(t,dt){
+  const can=mode==='play'&&me.emote==='pisada'&&!me.moving&&!me.sit&&!me.stg&&!banned;const had=me.ring?me.ring.o:'';
+  if(!can){me.ring=null;me.rgW=false;if(me.moving||me.ringAt==null||me.emote!=='pisada')me.ringAt=t+.6}
+  else if(t>=(me.ringAt||0)){let best=null,bd=1e9;for(const r of remotes.values()){const g=r.rg;if(!g)continue;
+      if(me.ring){if(g.o<me.ring.o&&Math.hypot(g.x-me.ring.x,g.z-me.ring.z)<RINGNEAR&&(!best||g.o<best.o))best=g}
+      else{const d=Math.hypot(g.x-me.pos.x,g.z-me.pos.z);if(d<RINGNEAR&&d<bd){bd=d;best=g}}}
+    if(best)me.ring={x:best.x,z:best.z,a:best.a,o:best.o,j:me.ring?me.ring.j:Date.now(),k:RINGID};
+    else if(!me.ring){{const [x,z]=ringSpot(me.pos.x,me.pos.z,me.pos.x,me.pos.z)||[me.pos.x,me.pos.z];
+      me.ring={x:+x.toFixed(2),z:+z.toFixed(2),a:+(me.rot+Math.PI-ringT()).toFixed(3),o:RINGID,j:Date.now(),k:RINGID}}}}
+  if((me.ring?me.ring.o:'')!==had)pushPresence(true);
+  else if(me.ring&&t-(me.ringP||0)>2){me.ringP=t;pushPresence()}
+  const G=new Map();const put=(g,who,pos)=>{let q=G.get(g.o);if(!q)G.set(g.o,q={g,m:[]});if(g.k===g.o)q.g=g;q.m.push({g,who,pos})};
+  if(me.ring)put(me.ring,me,me.pos);for(const r of remotes.values()){if(r.rg&&r.av&&!r.stg&&!r.sit)put(r.rg,r,r.pos);else r.rgW=false}
+  for(const q of G.values()){const N=q.m.length;if(N<2){q.m[0].who.rgW=false;continue}// alone: dance where you are
+    if(me.ring&&q.g.o===me.ring.o&&!ringTold){ringTold=true;toast('Roda formada! Ande para sair dela')}
+    q.m.sort((p,s)=>p.g.j-s.g.j||(p.g.k<s.g.k?-1:1));const R=ringR(N),T=q.g.a+ringT();
+    q.m.forEach((p,i)=>{const th=T+i/N*Math.PI*2,h=ringStep(p.who,p.pos,q.g.x+Math.sin(th)*R,q.g.z+Math.cos(th)*R,th+Math.PI,dt);if(p.who===me)me.rot=h;else{p.who.tr=h;p.who.tp.copy(p.pos)}})}
+}
 
 /* ---------- music / beat ---------- */
 let track=null;           // {kind,url,title,by,at,bpm}
@@ -1894,7 +1926,7 @@ function updateDJButton(){const ch=currentChooser();const mine=ch.list.includes(
 setInterval(updateDJButton,3000);
 
 function pushPresence(force){if(!room||mode!=='play'||banned)return;const now=performance.now();if(!force&&now-(pushPresence.t||0)<110)return;pushPresence.t=now;
-  room.presence({n:nick,c:cfg,p:[+me.pos.x.toFixed(2),+me.pos.z.toFixed(2)],r:+me.rot.toFixed(2),e:me.emote,m:me.moving?1:0,o:me.obj,stg:me.stg?1:0,st:me.sit?1:0,sm:me.smk|0,say:me.say||null,re:me.re||null,nc:myNc,uid:myId||localId}).catch(()=>{})}
+  room.presence({n:nick,c:cfg,p:[+me.pos.x.toFixed(2),+me.pos.z.toFixed(2)],r:+me.rot.toFixed(2),e:me.emote,m:me.moving||me.rgW?1:0,rg:me.ring||null,o:me.obj,stg:me.stg?1:0,st:me.sit?1:0,sm:me.smk|0,say:me.say||null,re:me.re||null,nc:myNc,uid:myId||localId}).catch(()=>{})}
 
 let lastDropSeen=0;
 async function connect(){
@@ -2126,22 +2158,21 @@ function paintName(x,text,cx,cy,nc,dj){const st=(NC[nc]||NC[0])[2];const w=x.mea
   if(st==='h'||st==='l'){x.lineWidth=3;x.strokeStyle=st==='l'?'#5a2a00':'#ffffff';x.strokeText(text,cx,cy)}
   x.fillStyle=fill;x.fillText(text,cx,cy);x.shadowBlur=0}
 function setTag(av,text,dj,nc){if(!av||!av.userData.tag)return;const old=av.userData.tag;const n=nameSprite(text,dj,nc);n.position.copy(old.position);n.visible=old.visible;av.remove(old);av.add(n);av.userData.tag=n;if(old.material.map)old.material.map.dispose();old.material.dispose()}
-// the arcade speaker box on the floor
-const RGBOX={x:8,z:16};
-{const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.3,1.2),new THREE.MeshLambertMaterial({color:0x14121c}));body.position.y=1.15;g.add(body);
- const rings=[];for(const y of [.75,1.65]){const cone=new THREE.Mesh(new THREE.CylinderGeometry(.48,.36,.12,24),new THREE.MeshLambertMaterial({color:0x2a2733}));cone.rotation.x=Math.PI/2;cone.position.set(0,y,.62);g.add(cone);
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.05,8,32),new THREE.MeshBasicMaterial({color:0xff2a8a}));ring.position.set(0,y,.67);g.add(ring);rings.push(ring)}
- const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');x.font='800 58px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ff2a8a';x.shadowBlur=18;x.fillStyle='#ffe8f6';x.fillText('DANCE NO RITMO',256,64);
- const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));sign.scale.set(3,.75,1);sign.position.y=2.95;g.add(sign);
- g.position.set(RGBOX.x,0,RGBOX.z);g.rotation.y=Math.atan2(-RGBOX.x,-RGBOX.z+5);scene.add(g);RGBOX.g=g;RGBOX.rings=rings}
-function rgBoxUpd(t,kq){if(!RGBOX.rings)return;const pc=(VJ_PALS[U.uPal.value]||VJ_PALS[0]);RGBOX.rings.forEach((r,i)=>{r.material.color.set(pc[1+i]);r.scale.setScalar(1+kq*.18)})}
+// dance spots in front of the speaker stacks on both sides of the stage: a glowing ring on the floor and a neon sign over the speakers
+const RGSPOTS=[{x:-11.2,z:-11.3},{x:11.2,z:-11.3}];const RGBOX={rings:[],discs:[]};
+{const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');x.font='800 58px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ff2a8a';x.shadowBlur=18;x.fillStyle='#ffe8f6';x.fillText('DANCE NO RITMO',256,64);const tex=new THREE.CanvasTexture(cv);
+ const glow=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.55,'rgba(255,255,255,.25)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})());
+ for(const sp of RGSPOTS){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.07,8,48),new THREE.MeshBasicMaterial({color:0xff2a8a}));ring.rotation.x=-Math.PI/2;ring.position.set(sp.x,.08,sp.z);scene.add(ring);RGBOX.rings.push(ring);
+   const disc=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:glow,color:0xff2a8a,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(sp.x,.07,sp.z);scene.add(disc);RGBOX.discs.push(disc);
+   const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sign.scale.set(3.2,.8,1);sign.position.set(sp.x*1.02,3.6,sp.z-2.4);scene.add(sign)}}
+function rgBoxUpd(t,kq){const pc=(VJ_PALS[U.uPal.value]||VJ_PALS[0]);RGBOX.rings.forEach((r,i)=>{r.material.color.set(pc[1+i%2]);r.scale.setScalar(1+kq*.12)});RGBOX.discs.forEach((d,i)=>{d.material.color.set(pc[1+i%2]);d.material.opacity=.25+.35*kq})}
 // game state
 const RG={on:false,lanes:['1','2','8','9','0'],notes:[],b:0,bpm:140,score:0,combo:0,maxc:0,hit:{p:0,g:0,m:0},key:'',next:0,fl:[],judge:'',jt:0,t0:0};
 const RGC=['#ff3b6b','#ffb21a','#3bff8a','#1ac8ff','#b46bff'];
 function rgLaneEmote(i){const v=visEmo();return v[[0,1,7,8,9][i]]||v[i]||'stomp'}
 function rgBpm(){if(track&&track.kind==='link'&&track.bpm)return track.bpm;return beatState.bpm||beatState.bpmEst||140}
 function rgMeasure(){if(track&&track.kind==='link'&&track.bpm)return (songTime()-(track.off||0))*track.bpm/60;return beatState.beats+(beatState.phase||0)}
-function rgNear(){return Math.hypot(me.pos.x-RGBOX.x,me.pos.z-RGBOX.z)<3.2&&!me.stg}
+function rgNear(){return !me.stg&&RGSPOTS.some(sp=>Math.hypot(me.pos.x-sp.x,me.pos.z-sp.z)<1.9)}
 function rgStart(){if(!track){toast('Espere um DJ colocar uma música');return}RG.on=true;RG.notes=[];RG.score=0;RG.combo=0;RG.maxc=0;RG.hit={p:0,g:0,m:0};RG.key=track.url+'|'+track.at;RG.bpm=rgBpm();RG.b=rgMeasure();RG.next=Math.ceil(RG.b+2);RG.t0=performance.now();RG.lastT=performance.now();
   me.sit=0;document.body.classList.add('rgOn');$('rg').classList.remove('hide');rgPads();rgResize()}
 function rgStop(show){if(!RG.on)return;RG.on=false;document.body.classList.remove('rgOn');$('rg').classList.add('hide');if(show)rgResults()}
@@ -2344,12 +2375,13 @@ function step(){
     else if(me.moving){ix/=Math.max(1,L);iz/=Math.max(1,L);const sn=Math.sin(camYaw),cs=Math.cos(camYaw);const vx=ix*cs+iz*sn,vz=-ix*sn+iz*cs;me.pos.x+=vx*4.2*dt;me.pos.z+=vz*4.2*dt;me.rot=Math.atan2(vx,vz);
       const r=Math.hypot(me.pos.x,me.pos.z*.85);if(r>30){me.pos.x*=30/r;me.pos.z*=30/r}if(me.pos.z<STZ+5.2)me.pos.z=STZ+5.2;pushPresence()}}
   else me.moving=false;
+  ringTick(t,dt);
   if(!me.stg)me.pos.y=0;if(!canStage()&&me.stg)goStage(false);if((performance.now()|0)%10<2)renderStage();
   me.av.position.copy(me.pos);let ry=me.av.rotation.y;let d=me.rot-ry;d=Math.atan2(Math.sin(d),Math.cos(d));me.av.rotation.y=ry+d*Math.min(1,dt*10);
-  if(me.moving&&me.sit){me.sit=0;renderSit();pushPresence(true)}const em=mode==='creator'?'idle':dropping?'bang':me.emote;poseX(me.av,em,B.phase,B.beats,me.moving,t,dt,me.sit,me.smk,dropping);
+  if(me.moving&&me.sit){me.sit=0;renderSit();pushPresence(true)}const em=mode==='creator'?'idle':dropping&&!me.ring?'bang':me.emote;poseX(me.av,em,B.phase,B.beats,me.moving||!!me.rgW,t,dt,me.sit,me.smk,dropping);
   for(const n of npcs){const ph=(B.phase+n.off*.15)%1;const e=dropping?'bang':((Math.floor(t/n.sw+n.off*9)%7===0)?'maos':n.e);poseX(n.av,e,ph,B.beats,false,t+n.off*10,dt,n.sit,n.sm,dropping)}
   {let up=!!me.stg;for(const r of remotes.values())if(r.stg)up=true;boothDJ.visible=!up}if(boothDJ.visible)pose(boothDJ,dropping?'bang':'stomp',B.phase,B.beats,false,t,dt);
-  for(const r of remotes.values()){if(!r.av)continue;r.pos.lerp(r.tp,Math.min(1,dt*8));r.av.position.copy(r.pos);let dd=r.tr-r.av.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));r.av.rotation.y+=dd*Math.min(1,dt*8);const mv=r.mv&&r.pos.distanceTo(r.tp)>.05;poseX(r.av,dropping?'bang':r.e,B.phase,B.beats,mv,t,dt,r.sit,r.sm,dropping)}
+  for(const r of remotes.values()){if(!r.av)continue;r.pos.lerp(r.tp,Math.min(1,dt*8));r.av.position.copy(r.pos);let dd=r.tr-r.av.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));r.av.rotation.y+=dd*Math.min(1,dt*8);const mv=r.rg?!!r.rgW:r.mv&&r.pos.distanceTo(r.tp)>.05;poseX(r.av,dropping&&!r.rg?'bang':r.e,B.phase,B.beats,mv,t,dt,r.sit,r.sm,dropping)}
   {const kk2=Math.min(1,B.k);updProp(me.av,me.obj,t,kk2,me.smk?1:0);for(const n of npcs)updProp(n.av,n.o||0,t+n.off*3,kk2,n.sm?1:0);for(const r of remotes.values())updProp(r.av,r.o||0,t,kk2,r.sm?1:0);SMOKE.mat.uniforms.uH.value=renderer.domElement.height;SMOKE.mat.uniforms.uTint.value.set(0xe4e0f4).lerp(new THREE.Color((VJ_PALS[U.uPal.value]||VJ_PALS[0])[1]),.18);SMOKE.update(dt,t);
    const nowP=performance.now();for(const a of [me.av,...[...remotes.values()].map(r=>r.av)]){if(a&&a.userData.bubble&&nowP-a.userData.bubbleT>7000){a.remove(a.userData.bubble);a.userData.bubble=null}}}
   {const PC=VJ_PALS[U.uPal.value]||VJ_PALS[0],bl=(1-U.uBlack.value)*(1-DAY),kq=B.free?.4+.3*Math.sin(t*2):Math.min(1,B.k);
@@ -2369,7 +2401,7 @@ function step(){
    if(FX.fairy){const c=FX.fairy.geometry.attributes.color;for(let k=0;k<c.count;k++){const tw=.55+.45*Math.sin(t*3+k*1.7);c.setXYZ(k,tw,tw*.7,tw*.35*(1+Math.sin(k)*.5))}c.needsUpdate=true;FX.fairy.material.opacity=bl}
    
   }
-  updReacts();if(typeof rgFrame==='function'){rgFrame(Math.min(.05,dt));rgBoxUpd(t,mode==='play'?Math.min(1,beatState.k):0);if((performance.now()|0)%10<2)rgUi()}
+  updReacts();if(typeof rgFrame==='function'){rgFrame(Math.min(.05,dt));rgBoxUpd(t,mode==='play'?Math.min(1,beatState.k):0);rgUi()}
   // camera
   crLight.intensity=mode==='creator'?1.4:0;if(mode==='creator'){crLight.position.copy(camera.position);crLight.position.y+=.6}
   if(mode==='play'&&camUpdate(t,dt)){}
