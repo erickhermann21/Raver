@@ -2568,17 +2568,21 @@ function spawnReact(av,k){if(!av||!(k>=0&&k<REACTS.length))return;for(let n=0;n<
 function updReacts(){const now=performance.now();for(let i=floating.length-1;i>=0;i--){const f=floating[i];const u=(now-f.t0)/1800;if(u<0){f.sp.visible=false;continue}f.sp.visible=true;f.sp.position.y+=.012;f.sp.position.x+=f.vx*.01;f.sp.material.opacity=1-u;if(u>=1){f.av.remove(f.sp);f.sp.material.dispose();floating.splice(i,1)}}}
 
 /* ---------- camera modes ---------- */
-const CAMS=['Normal','Cinema','Celular','Drone','1ª pessoa'];let camMode=0,recStart=0;
-function cycleCam(){camMode=(camMode+1)%CAMS.length;$('btnCam').textContent='Câmera: '+CAMS[camMode];$('phoneFx').classList.toggle('hide',camMode!==2);$('phBack').classList.toggle('hide',camMode!==2);document.body.classList.toggle('phoneCam',camMode===2);if(camMode===2)recStart=Date.now();if(camMode!==2)toast(['Câmera atrás do personagem','Cinema: tomadas automáticas da festa','Filmando com o celular','Drone sobre a pista','Primeira pessoa: arraste pra olhar'][camMode])}
+const CAMS=['Normal','Cinema','Celular','Drone','1ª pessoa','Livre'];const FC={p:new THREE.Vector3(),on:false,ix:0,iz:0,iy:0};let camMode=0,recStart=0;
+function cycleCam(){camMode=(camMode+1)%CAMS.length;$('btnCam').textContent='Câmera: '+CAMS[camMode];$('phoneFx').classList.toggle('hide',camMode!==2);$('phBack').classList.toggle('hide',camMode!==2);document.body.classList.toggle('phoneCam',camMode===2);if(camMode===2)recStart=Date.now();if(camMode===5){FC.p.copy(camera.position);FC.on=true}else FC.on=false;if(camMode!==2)toast(['Câmera atrás do personagem','Cinema: tomadas automáticas da festa','Filmando com o celular','Drone voando sob a tenda','Primeira pessoa: arraste pra olhar',innerWidth>700?'Câmera livre: WASD voa, arraste pra olhar, Q e E sobem e descem':'Câmera livre: o controle voa pra onde você olha, arraste pra olhar'][camMode])}
 $('btnCam').onclick=cycleCam;$('phBack').onclick=cycleCam;
 setInterval(()=>{if(camMode===2){const s=(Date.now()-recStart)/1000|0;$('recT').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}},500);
 const SHOTS=[t=>[[Math.sin(t*.05)*6,1.4,12],[0,4,STZ]],t=>[[-16+((t*.8)%32),2.2,4],[0,2,-4]],t=>[[0,7.6,STZ+.2],[0,1.4,8]],t=>[[me.pos.x+Math.sin(t*.4)*2.2,1.7,me.pos.z+Math.cos(t*.4)*2.2],[me.pos.x,1.45,me.pos.z]],t=>[[14,9,-6],[0,3,-12]]];
 function camUpdate(t,dt){
-  me.av.visible=camMode!==4;
+  me.av.visible=camMode!==4;if(camMode!==3)camUpdate.dr=0;
   if(camMode===1){const k=Math.floor(t/7)%SHOTS.length;const [p,l]=SHOTS[k](t);tmp.set(...p);if(k!==camUpdate.k){camera.position.copy(tmp);camUpdate.k=k}camera.position.lerp(tmp,Math.min(1,dt*2));camTgt.set(...l);camera.lookAt(camTgt);return true}
   if(camMode===2){const sh=Math.sin(t*7.3)*.01+Math.sin(t*3.1)*.012;tmp.set(me.pos.x-Math.sin(camYaw)*.5,me.pos.y+1.5+sh,me.pos.z-Math.cos(camYaw)*.5);camera.position.lerp(tmp,Math.min(1,dt*8));camTgt.set(me.pos.x-Math.sin(camYaw)*10,me.pos.y+1.5+3-(camPitch-.32)*14+sh*10,me.pos.z-Math.cos(camYaw)*10);camera.lookAt(camTgt);return true}
-  if(camMode===3){const a=t*.08;tmp.set(Math.sin(a)*16,15,5+Math.cos(a)*9);camera.position.lerp(tmp,Math.min(1,dt*1.5));camera.lookAt(0,1,-6);return true}
+  if(camMode===3){const a=t*.06;tmp.set(Math.sin(a)*12.5,5.4+Math.sin(a*2.3)*.4,5+Math.cos(a)*10.5);if(camUpdate.dr!==1){camera.position.copy(tmp);camUpdate.dr=1}camera.position.lerp(tmp,Math.min(1,dt*1.5));camTgt.set(Math.sin(a+.5)*2,1.4,4+Math.cos(a+.5)*2);camera.lookAt(camTgt);return true}   /* circles the floor outside the central sculpture, under the tent */
   if(camMode===4){camera.position.set(me.pos.x,me.pos.y+1.62+(me.av.userData.rig?me.av.userData.rig.root.position.y*.5:0),me.pos.z);const ly=-(camPitch-.32)*1.4;camTgt.set(me.pos.x-Math.sin(camYaw)*5,me.pos.y+1.62+ly*5,me.pos.z-Math.cos(camYaw)*5);camera.lookAt(camTgt);return true}
+  if(camMode===5){if(!FC.on){FC.p.copy(camera.position);FC.on=true}const pv=-(camPitch-.32)*1.4,cp=Math.cos(pv);const fw=tmp.set(-Math.sin(camYaw)*cp,Math.sin(pv),-Math.cos(camYaw)*cp);
+    const rx=Math.cos(camYaw),rz=-Math.sin(camYaw),sp=7*dt;FC.p.addScaledVector(fw,-FC.iz*sp);FC.p.x+=rx*FC.ix*sp;FC.p.z+=rz*FC.ix*sp;FC.p.y+=FC.iy*sp;
+    FC.p.y=Math.max(.4,Math.min(28,FC.p.y));const r=Math.hypot(FC.p.x,FC.p.z);if(r>48){FC.p.x*=48/r;FC.p.z*=48/r}
+    camera.position.copy(FC.p);camTgt.copy(FC.p).add(fw);camera.lookAt(camTgt);return true}
   return false}
 
 /* ---------- song suggestions ---------- */
@@ -2635,7 +2639,8 @@ function step(){
   amb.intensity=.5+DAY*.5+(dropping&&Math.sin(t*40)>0&&DAY<.5?1.2:0);{const k=(1-U.uBlack.value)*(1-DAY);washA.intensity*=k;washB.intensity*=k;stageGlow.intensity*=k;for(const b of beams)b.material.opacity*=k;for(const l of lasers)l.material.opacity*=k}
   dust.rotation.y=t*.02;for(const L of lanterns){L.rotation.y=t*.3+L.userData.ph;L.position.y+=Math.sin(t*.8+L.userData.ph)*.0015}if(lanterns.light)lanterns.light.intensity=(1+kk*.4)*(1-U.uBlack.value)*(1-DAY);if(boothGear){boothGear.children.forEach(o=>{if(o.userData.spin)o.rotation.y-=dt*3.5*o.userData.spin});boothGear.userData.lamp.intensity=1.4+.4*Math.sin(t*1.3)}for(const m of neonMats)m.emissiveIntensity=.35+kk*1.1;
   // player movement
-  if(mode==='play'){let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const L=Math.hypot(ix,iz);me.moving=L>.15;
+  if(mode==='play'&&camMode===5){FC.ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;FC.iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;FC.iy=(keys.e?1:0)-(keys.q?1:0);me.moving=false}
+  else if(mode==='play'){let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const L=Math.hypot(ix,iz);me.moving=L>.15;
     if(me.moving&&me.stg){me.pos.x=Math.max(-1.3,Math.min(1.3,me.pos.x+ix/Math.max(1,L)*2*dt));me.pos.y=STAGE_DJ_Y;me.pos.z=STZ+STAGE_DJ_Z;me.rot=0;pushPresence()}
     else if(me.moving){ix/=Math.max(1,L);iz/=Math.max(1,L);const sn=Math.sin(camYaw),cs=Math.cos(camYaw);const vx=ix*cs+iz*sn,vz=-ix*sn+iz*cs;me.pos.x+=vx*4.2*dt;me.pos.z+=vz*4.2*dt;me.rot=Math.atan2(vx,vz);
       const r=Math.hypot(me.pos.x,me.pos.z*.85);if(r>30){me.pos.x*=30/r;me.pos.z*=30/r}if(me.pos.z<STZ+5.2)me.pos.z=STZ+5.2;pushPresence()}}
@@ -2671,7 +2676,7 @@ function step(){
   // camera
   crLight.intensity=mode==='creator'?1.4:0;if(mode==='creator'){crLight.position.copy(camera.position);crLight.position.y+=.6}
   if(mode==='play'&&camUpdate(t,dt)){}
-  else if(mode==='play'){const cy=camYaw,cD=camDist;tmp.set(me.pos.x+Math.sin(cy)*cD*Math.cos(camPitch),me.pos.y+1.6+Math.sin(camPitch)*cD,me.pos.z+Math.cos(cy)*cD*Math.cos(camPitch));camera.position.lerp(tmp,Math.min(1,dt*6));camera.lookAt(me.pos.x,me.pos.y+1.5,me.pos.z-1.5)}
+  else if(mode==='play'){const cy=camYaw,cD=camDist;tmp.set(me.pos.x+Math.sin(cy)*cD*Math.cos(camPitch),me.pos.y+1.6+Math.sin(camPitch)*cD,me.pos.z+Math.cos(cy)*cD*Math.cos(camPitch));camera.position.lerp(tmp,Math.min(1,dt*6));camTgt.set(me.pos.x,me.pos.y+1.15,me.pos.z);camera.lookAt(camTgt)}
   else if(mode==='creator'){const [fy,fd]=FRAME[ctab]||FRAME.looks;const a=camYaw;const wide=innerWidth>700;const d=wide?fd:fd*1.35;
     tmp.set(me.pos.x+Math.sin(a)*d,fy+d*.12,me.pos.z+Math.cos(a)*d);camera.position.lerp(tmp,Math.min(1,dt*5));
     const off=wide?d*.32:0;camTgt.lerp(new THREE.Vector3(me.pos.x+Math.cos(a)*off,wide?fy:fy-d*.38,me.pos.z-Math.sin(a)*off),Math.min(1,dt*5));camera.lookAt(camTgt);me.rot=a+crSpin}
