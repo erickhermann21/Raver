@@ -1099,7 +1099,7 @@ function poseX(av,e,ph,bt,mv,t,dt,sit,sm,drop,k){const s=sit&&!mv;pose(av,s?'__s
 // rotate a bone about an axis given in the character's own frame (x = its left, y = up, z = forward)
 const _q=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_bq=new THREE.Quaternion(),_aq=new THREE.Quaternion(),_ax=new THREE.Vector3();
 function turn(av,bone,x,y,z,ang){if(!bone||!ang)return;av.getWorldQuaternion(_aq);_ax.set(x,y,z).applyQuaternion(_aq);_q.setFromAxisAngle(_ax,ang);bone.getWorldQuaternion(_bq);bone.parent.getWorldQuaternion(_pq);_bq.premultiply(_q);bone.quaternion.copy(_pq.invert().multiply(_bq));bone.updateMatrixWorld(true)}
-function poseRig(av,e,ph,bt,mv,t,dt){
+function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their pose and slide while walking
   const R=av.userData.rig,B=R.bones;const s=Math.sin(ph*Math.PI*2),b=Math.abs(Math.sin(ph*Math.PI));const snap=()=>{R.snapR=[B.uar,B.lar,B.wr].map(x=>x?x.quaternion.clone():null)};
   let Y0=R.y0||0;if(!R.s0)R.s0=R.root.scale.clone();R.root.scale.copy(R.s0);
   if(CLIPOF[e]&&!(R.acts&&R.acts[CLIPOF[e]]))e=CLIPFB[e]||'stomp';
@@ -1585,11 +1585,12 @@ function surfacePrint(body,front,cy,cz,S){const geo=body.geometry,N=geo.attribut
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(no,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));return g}
 
 /* dance poses: e = emote id, ph = beat phase 0..1, bt = beat count, mv = moving */
-const _sv=new THREE.Vector3();const ADM_EMOTES=[['jamal','Passinho do Jamal'],['tpose','T-pose'],['largo','Esticar pros lados'],['estica','Esticar pra cima']];
+const GLIDE={tpose:1,largo:1,estica:1};const _sv=new THREE.Vector3();const ADM_EMOTES=[['jamal','Passinho do Jamal'],['tpose','T-pose'],['largo','Esticar pros lados'],['estica','Esticar pra cima']];
 const EMOTES=[['parado','Parado'],['frita','Fritação'],['stomp','Stomp'],['maos','Mãos pro alto'],['onda','Onda'],['bang','Headbang'],['forro','Forró'],['passinho','Passinho'],['shuffle','Shuffle'],['rebolado','Rebolado'],['xama','Xamã'],['pogo','Pogo'],['robo','Robô'],['giro','Giro'],['pulo','Pulo'],['boom','Boom'],['bracos','Braços'],['comemora','Comemorar'],['soco','Soco no ar'],['pulinho','Pulinho'],['ousada','Ousada']];
 const CLIPFB={groove:'stomp',bass:'stomp',boom:'pogo',noite:'frita',hiphop:'passinho',bracos:'shuffle',comemora:'maos',soco:'maos',pulinho:'pulo',engracada:'robo',gangnam:'forro',raio:'frita',vibe:'rebolado',cristal:'xama',ousada:'rebolado',sacode:'rebolado'};
 function pose(av,e,ph,bt,mv,t,dt){
   if(av.userData.rig){poseRig(av,e,ph,bt,mv,t,dt);return}
+  if(GLIDE[e])mv=false;
   const u=av.userData;const s=Math.sin(ph*Math.PI*2),b=Math.abs(Math.sin(ph*Math.PI));
   let hy=.95,cx=0,nx=0,ry=0,al=[0,0,0],ar=[0,0,0],ll=0,lr=0;
   if(mv){const w=Math.sin(t*9);ll=w*.6;lr=-w*.6;al=[-w*.5,0,.1];ar=[w*.5,0,-.1];hy=.95+Math.abs(w)*.03}
