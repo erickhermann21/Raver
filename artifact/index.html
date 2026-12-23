@@ -196,8 +196,8 @@ body:not(.sndTried) #btnSound:not(.hide){position:fixed!important;inset:0!import
 <div id="offerModal" class="modal hide"><div class="card"><h3>Oferecer para <span id="ofName"></span></h3>
   <label class="ofl">O que você oferece<input id="ofWhat" maxlength="60" placeholder="Ex.: um docinho" autocomplete="off"></label>
   <div class="ofl"><span>Efeitos ao aceitar</span><div id="ofFx"></div></div>
-  <label class="ofl"><span>Duração do efeito: <b id="ofDurV">60</b> s</span><input id="ofDur" type="range" min="10" max="300" step="5" value="60"></label>
-  <div class="row"><button id="ofSend">Oferecer</button><button id="ofCancel">Cancelar</button></div><div class="note" id="ofNote"></div></div></div>
+  <label class="ofl"><span>Duração do efeito: <b id="ofDurV">60</b> s</span><input id="ofDur" type="range" min="1" max="300" step="1" value="60"></label>
+  <div class="row"><button id="ofSend">Oferecer</button><button id="ofApply" title="Aplica o efeito na hora, sem perguntar">⚡ Aplicar direto</button><button id="ofCancel">Cancelar</button></div><div class="note" id="ofNote"></div></div></div>
 <div id="offerPop" class="hide"><div id="opWhat"></div><div class="row"><button id="opYes">Aceitar</button><button id="opNo">Recusar</button></div></div>
 
 <div id="bassfx"></div>
@@ -2010,9 +2010,10 @@ $('ofDur').oninput=e=>$('ofDurV').textContent=e.target.value;
 {const EFX=[['psy','🌀 Psicodélico'],['shk','📳 Tremedeira'],['dark','🌑 Escurecer'],['drag','👻 Arrastado'],['dbl','👀 Visão dupla'],['drunk','🌊 Tontura'],['slow','🐢 Câmera lenta'],['gl','📺 Glitch'],['noir','🎞️ Preto e branco'],['inv','🔄 Cores invertidas']];
  $('ofFx').innerHTML=EFX.map(([k,n])=>`<button type="button" data-k="${k}"${k==='psy'?' class="on"':''}>${n}</button>`).join('');$('ofFx').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')}}
 $('ofCancel').onclick=()=>$('offerModal').classList.add('hide');
-$('ofSend').onclick=()=>{const w=$('ofWhat').value.trim().slice(0,60);if(!w){$('ofNote').textContent='Escreva o que você está oferecendo';return}const d=Math.max(10,Math.min(300,+$('ofDur').value||60));
-  const fx=[...document.querySelectorAll('#ofFx button.on')].map(b=>b.dataset.k);if(!fx.length){$('ofNote').textContent='Escolha pelo menos um efeito';return}const of={id:Math.random().toString(36).slice(2,10),to:pmTarget.uid,w,d,fx,at:Date.now()};$('offerModal').classList.add('hide');
-  if(pmTarget.me){seenOf.add(of.id);showOfferPop(of,myId||localId)}else{if(room)room.presence({of}).catch(()=>{});toast('Oferta enviada pra '+nameOf(of.to))}};
+function sendOffer(direct){const w=$('ofWhat').value.trim().slice(0,60)||(direct?'efeito':'');if(!w){$('ofNote').textContent='Escreva o que você está oferecendo';return}const d=Math.max(1,Math.min(300,+$('ofDur').value||60));
+  const fx=[...document.querySelectorAll('#ofFx button.on')].map(b=>b.dataset.k);if(!fx.length){$('ofNote').textContent='Escolha pelo menos um efeito';return}const of={id:Math.random().toString(36).slice(2,10),to:pmTarget.uid,w,d,fx,at:Date.now(),dr:direct?1:0};$('offerModal').classList.add('hide');
+  if(pmTarget.me){seenOf.add(of.id);if(direct)startTrip(d,fx);else showOfferPop(of,myId||localId)}else{if(room)room.presence({of}).catch(()=>{});toast((direct?'Efeito aplicado em ':'Oferta enviada pra ')+nameOf(of.to))}}
+$('ofSend').onclick=()=>sendOffer(false);$('ofApply').onclick=()=>sendOffer(true);
 function showOfferPop(of,from){curOffer=Object.assign({},of,{from});$('opWhat').textContent=of.w;$('offerPop').classList.remove('hide');clearTimeout(showOfferPop.t);showOfferPop.t=setTimeout(()=>{$('offerPop').classList.add('hide');curOffer=null},25000)}
 function avOf(uid){if(uid===(myId||localId))return{av:me.av,pos:me.pos,me:1};for(const r of remotes.values())if(r.uid===uid)return{av:r.av,pos:r.pos,r};return null}
 function answerOffer(ok){const of=curOffer;curOffer=null;$('offerPop').classList.add('hide');if(!of)return;const ofr={id:of.id,ok:ok?1:0,at:Date.now(),adm:of.from};seenOfr.add(of.id);if(room)room.presence({ofr}).catch(()=>{});
@@ -2021,7 +2022,7 @@ function answerOffer(ok){const of=curOffer;curOffer=null;$('offerPop').classList
   me.sit=0;applyAct(me.av,'give');setTimeout(()=>startTrip(of.d,of.fx),1900)}
 $('opYes').onclick=()=>answerOffer(true);$('opNo').onclick=()=>answerOffer(false);
 function onPeerOffer(p){const pr=p.presence||{},uid=p.by||pr.uid;const of=pr.of;
-  if(of&&typeof of==='object'&&typeof of.id==='string'&&!seenOf.has(of.id)&&of.to===(myId||localId)&&Math.abs(Date.now()-(+of.at||0))<30000&&adminIds.includes(uid)&&!curOffer){seenOf.add(of.id);showOfferPop({id:of.id.slice(0,12),w:String(of.w||'').slice(0,60),d:Math.max(10,Math.min(300,+of.d||60)),fx:Array.isArray(of.fx)?of.fx.filter(k=>TFX.includes(k)).slice(0,10):['psy']},uid)}
+  if(of&&typeof of==='object'&&typeof of.id==='string'&&!seenOf.has(of.id)&&of.to===(myId||localId)&&Math.abs(Date.now()-(+of.at||0))<30000&&adminIds.includes(uid)&&(of.dr||!curOffer)){seenOf.add(of.id);if(of.dr){startTrip(Math.max(1,Math.min(300,+of.d||10)),Array.isArray(of.fx)?of.fx.filter(k=>TFX.includes(k)).slice(0,10):['psy'])}else showOfferPop({id:of.id.slice(0,12),w:String(of.w||'').slice(0,60),d:Math.max(1,Math.min(300,+of.d||60)),fx:Array.isArray(of.fx)?of.fx.filter(k=>TFX.includes(k)).slice(0,10):['psy']},uid)}
   const o=pr.ofr;if(o&&typeof o==='object'&&typeof o.id==='string'&&!seenOfr.has(o.id)&&Math.abs(Date.now()-(+o.at||0))<10000){seenOfr.add(o.id);const T=avOf(uid);if(!T)return;
     if(!o.ok){applyAct(T.av,'no');if(o.adm===(myId||localId))toast(nameOf(uid)+' recusou');return}
     applyAct(T.av,'give');if(o.adm===(myId||localId)){toast(nameOf(uid)+' aceitou');let dx=me.pos.x-T.pos.x,dz=me.pos.z-T.pos.z;const L=Math.hypot(dx,dz);if(L<.05){dx=Math.sin(T.r?T.r.tr:0);dz=Math.cos(T.r?T.r.tr:0)}else{dx/=L;dz/=L}
