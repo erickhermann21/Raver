@@ -1200,7 +1200,7 @@ function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their po
   else if(e==='pisada'){// zikr, the Chechen Sufi ring ("Muslim style techno"): crouched, quick stamping steps going round the ring, a knee lifts on every beat,
     // fists hang low in front of the hips and swing with the steps, the chest leans in and the head nods on each stamp
     const l=bt%2===0,h=b,s=Math.sin((bt+ph)*Math.PI),k=Math.sin(ph*Math.PI);
-    R.root.position.y=Y0-.08+h*.06;R.root.position.x=0;T('chest',1,0,0,.34+(1-h)*.07);T('chest',0,1,0,s*.14);T('chest',0,0,1,-s*.05);T('head',1,0,0,.04+(1-h)*.2);
+    R.root.position.y=Y0-.08+h*.06;R.root.position.x=0;T('chest',1,0,0,.26+(1-h)*.06);T('chest',0,1,0,s*.14);T('chest',0,0,1,-s*.05);/* head undoes the chest lean so the eyes stay level, with a small nod */T('head',1,0,0,-.3+(1-h)*.07);
     const up=l?'ull':'ulr',lo=l?'lll':'llr',su=l?'ulr':'ull',sl=l?'llr':'lll';
     T(up,1,0,0,-.32-k*.7);T(lo,1,0,0,.5+k*.85);T(su,1,0,0,-.3+k*.08);T(sl,1,0,0,.5-k*.12);
     // arms aimed at directions in the dancer's own space so every rig matches: upper arm down and a little out, forearm forward, fist at the hip
