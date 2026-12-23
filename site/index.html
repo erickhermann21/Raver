@@ -1820,25 +1820,25 @@ function refreshAll(){try{rebuildMe()}catch(e){console.error(e)}for(const n of n
    down with time and can be passed from hand to hand; the one holding it can throw it away ---------- */
 const BL={s:0,g:1,id:'',t0:0,f0:1,d:0,giv:{},from:{},gave:{},it:null,ps:null,seen:new Set(),ui:''};
 const myUidB=()=>myId||localId;const blNew=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
-const blTotal=()=>Math.min(50,1+Object.values(BL.giv).reduce((a,b)=>a+b,0));
+const blTotal=()=>Math.min(9999,1+Object.values(BL.giv).reduce((a,b)=>a+b,0));   // no real limit: the more intera, the bigger it gets
 const blRem=b=>b&&b.s===2?Math.max(0,Math.min(1,(+b.f0||0)-(Date.now()-(+b.t0||0))/Math.max(1,+b.d||1))):1;
 function blPub(){return BL.s?{s:BL.s,g:BL.s===1?blTotal():BL.g,id:BL.id,t0:BL.t0,f0:+BL.f0.toFixed(3),d:BL.d}:0}
-function blDims(g,rem){g=Math.max(1,Math.min(50,g));const L=Math.min(.72,.085*(1+(g-1)*.3)),r=Math.min(.06,.0075*(1+(g-1)*.18)),f=Math.min(4.2,1+(g-1)*.33);return{L:L*(.3+.7*rem),r,f}}
-function blClean(b){if(!b||typeof b!=='object'||!(b.s===1||b.s===2)||typeof b.id!=='string')return null;return{s:b.s,g:Math.max(1,Math.min(50,+b.g|0)),id:b.id.slice(0,24),t0:+b.t0||0,f0:Math.max(0,Math.min(1,+b.f0||0)),d:Math.max(1000,Math.min(900000,+b.d||60000))}}
+function blDims(g,rem){g=Math.max(1,Math.min(9999,g));const L=.085*(1+(g-1)*.3),r=.0075*(1+(g-1)*.18),f=Math.min(9,1+(g-1)*.33);return{L:L*(.3+.7*rem),r,f}}
+function blClean(b){if(!b||typeof b!=='object'||!(b.s===1||b.s===2)||typeof b.id!=='string')return null;return{s:b.s,g:Math.max(1,Math.min(9999,+b.g|0)),id:b.id.slice(0,24),t0:+b.t0||0,f0:Math.max(0,Math.min(1,+b.f0||0)),d:Math.max(1000,Math.min(3600000,+b.d||60000))}}
 function blToggle(){if(mode!=='play')return;if(BL.s){$('blPanel').classList.toggle('hide');BL.ui='';blRender();return}blStart()}
 function blStart(){Object.assign(BL,{s:1,g:1,id:blNew(),giv:{},from:{},t0:0,f0:1,d:0});if(me.smk)setSmk(0);smkEl.classList.add('hide');$('blPanel').classList.remove('hide');BL.ui='';blRender();pushPresence(true);toast('Bolando. Quem chegar perto pode interar')}
-function blLight(){if(BL.s!==1)return;BL.g=blTotal();BL.s=2;BL.t0=Date.now();BL.f0=1;BL.d=Math.min(600000,(50+25*BL.g)*1000);BL.ui='';blRender();pushPresence(true);toast('Aceso: '+BL.g+' g')}
+function blLight(){if(BL.s!==1)return;BL.g=blTotal();BL.s=2;BL.t0=Date.now();BL.f0=1;BL.d=Math.min(3600000,(50+25*BL.g)*1000);BL.ui='';blRender();pushPresence(true);toast('Aceso: '+BL.g+' g')}
 function blDrop(){BL.s=0;BL.ui='';$('blPanel').classList.add('hide');blRender();pushPresence(true)}
 function blPass(uid,nm){if(BL.s!==2)return;BL.ps={to:uid,id:blNew(),g:BL.g,f:+blRem(BL).toFixed(3),d:BL.d,at:Date.now()};BL.s=0;BL.ui='';$('blPanel').classList.add('hide');blRender();pushPresence(true);toast('Você passou o baseado pra '+nm)}
 function blNear(maxD){const out=[];for(const r of remotes.values()){if(!r.av||!r.uid)continue;const d=r.pos.distanceTo(me.pos);if(d<=maxD)out.push([d,r])}return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 // someone else's presence: their joint, their intera on my bowl, a joint passed to me
 function blRemote(r,p,uid,nm){r.bl=blClean(p.bl);
-  const it=p.it;if(BL.s===1&&it&&typeof it==='object'&&it.id===BL.id&&it.to===myUidB()){const n=Math.max(0,Math.min(49,+it.n|0)),had=BL.giv[uid]||0;if(n>had&&blTotal()<50){BL.giv[uid]=n;BL.from[uid]=nm;spawnReact(me.av,8);toast(nm+' interou +'+(n-had)+' g');BL.ui='';blRender();pushPresence(true)}}
+  const it=p.it;if(BL.s===1&&it&&typeof it==='object'&&it.id===BL.id&&it.to===myUidB()){const n=Math.max(0,Math.min(9998,+it.n|0)),had=BL.giv[uid]||0;if(n>had){BL.giv[uid]=n;BL.from[uid]=nm;spawnReact(me.av,8);toast(nm+' interou +'+(n-had)+' g');BL.ui='';blRender();pushPresence(true)}}
   const ps=p.ps;if(ps&&typeof ps==='object'&&ps.to===myUidB()&&typeof ps.id==='string'&&!BL.seen.has(ps.id)&&Math.abs(Date.now()-(+ps.at||0))<20000){BL.seen.add(ps.id);
     if(BL.s){toast(nm+' tentou te passar o baseado, mas você já está com um');return}
-    Object.assign(BL,{s:2,g:Math.max(1,Math.min(50,+ps.g|0)),id:ps.id,t0:Date.now(),f0:Math.max(0,Math.min(1,+ps.f||0)),d:Math.max(1000,Math.min(900000,+ps.d||60000)),giv:{},from:{}});
+    Object.assign(BL,{s:2,g:Math.max(1,Math.min(9999,+ps.g|0)),id:ps.id,t0:Date.now(),f0:Math.max(0,Math.min(1,+ps.f||0)),d:Math.max(1000,Math.min(3600000,+ps.d||60000)),giv:{},from:{}});
     if(me.smk)setSmk(0);$('blPanel').classList.remove('hide');BL.ui='';blRender();pushPresence(true);toast(nm+' passou o baseado pra você')}}
-function blInterar(r){if(!r||!r.bl||r.bl.s!==1)return;const k=r.bl.id,n=(BL.gave[k]||0)+1;if(r.bl.g>=50){toast('Esse já está no limite');return}BL.gave[k]=n;BL.it={to:r.uid,id:k,n,at:Date.now()};spawnReact(r.av,8);pushPresence(true)}
+function blInterar(r){if(!r||!r.bl||r.bl.s!==1)return;const k=r.bl.id,n=(BL.gave[k]||0)+1;BL.gave[k]=n;BL.it={to:r.uid,id:k,n,at:Date.now()};spawnReact(r.av,8);pushPresence(true)}
 $('itBtn').onclick=()=>{const r=BL.itR;if(r)blInterar(r)};
 $('blPanel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='light')blLight();else if(a==='drop'){if(BL.s===2&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='Descartar'}},3000);return}blDrop()}   /* no confirm(): the artifact viewer blocks pop-ups, so the second tap confirms */else if(a==='pass'){BL.ui=BL.ui==='pass'?'':'pass';blRender()}else if(a==='to'){const r=[...remotes.values()].find(x=>x.uid===b.dataset.u);if(r)blPass(r.uid,r.nm||'raver')}else if(a==='min')$('blPanel').classList.add('hide')};
