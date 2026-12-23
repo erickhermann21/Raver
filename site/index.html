@@ -1207,9 +1207,9 @@ function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their po
     const hip=q<3?-sd*(.06+tap*.05):-sd*.04*(1-mv);R.root.position.x+=hip;T('hips',0,0,1,sd*(.1+tap*.08)*(q<3?1:1-mv));T('chest',0,0,1,-sd*(.08+tap*.06)*(q<3?1:1-mv));T('chest',1,0,0,.12);T('head',1,0,0,tap*.12);T('head',0,0,1,sd*.06);
     if(q<3){T(st,1,0,0,-.2-tap*.4);T(sk,1,0,0,.35+tap*.55);T(st,0,0,1,sd*.12);T(ot,1,0,0,-.25);T(ok,1,0,0,.45)}
     else{const a=sm(ph*2),c=sm(ph*2-1);T(st,1,0,0,-.25-Math.sin(a*Math.PI)*.45);T(sk,1,0,0,.4+Math.sin(a*Math.PI)*.6);T(st,0,0,1,sd*.15*(1-c));T(ot,1,0,0,-.25-Math.sin(c*Math.PI)*.45);T(ok,1,0,0,.4+Math.sin(c*Math.PI)*.6)}
-    // arms aimed at fixed directions so both sides match whatever the idle pose is: the stepping-side hand points down and out, the other hangs bent by the hip; swaps smoothly between halves
-    const lerp=(a,c,m)=>a.map((v,i)=>v+(c[i]-v)*m),P8=bt%8+ph,kL=(P8>=7.6?1-sm((P8-7.6)/.8):P8<.4?1-sm((P8+.4)/.8):P8<3.6?0:P8<4.4?sm((P8-3.6)/.8):1),PU=[.5,-.82,.18],PF=[.55,-.62,.5],LU=[.18,-.95,.12],LF=[.05,-.45,.9],bob=tap*.12;
-    for(const [ua,la,wa,sdd,m] of [['ual','lal','wl',1,kL],['uar','lar','wr',-1,1-kL]]){const U=lerp(LU,PU,m),F=lerp(LF,PF,m);F[1]-=bob*m;aim(av,B[ua],B[la],sdd*U[0],U[1],U[2]);aim(av,B[la],B[wa],sdd*F[0],F[1],F[2])}}
+    // arms swing alternately with every beat (loose, elbows bent): one hand comes forward and up while the other drops back; aimed at fixed directions so both sides match whatever the idle pose is
+    const lerp=(a,c,m)=>a.map((v,i)=>v+(c[i]-v)*m),ws=Math.sin((bt+ph)*Math.PI),kL=sm(.5+ws*.5),FU=[.28,-.62,.62],FF=[.12,.05,.98],BU=[.22,-.9,-.32],BF=[.18,-.88,.2];
+    for(const [ua,la,wa,sdd,m] of [['ual','lal','wl',1,kL],['uar','lar','wr',-1,1-kL]]){const U=lerp(BU,FU,m),F=lerp(BF,FF,m);aim(av,B[ua],B[la],sdd*U[0],U[1],U[2]);aim(av,B[la],B[wa],sdd*F[0],F[1],F[2])}}
   else if(e==='tpose'){for(const [bn,q] of R.rest)bn.quaternion.copy(q);R.root.position.set(0,Y0,0);av.updateMatrixWorld(true);
     // level both arms out to the sides, whatever the rig's rest pose is
     const iq=new THREE.Quaternion();av.getWorldQuaternion(iq);iq.invert();for(const [ua,la,sd] of [['ual','lal',1],['uar','lar',-1]]){if(!B[ua]||!B[la])continue;const p0=new THREE.Vector3(),p1=new THREE.Vector3();B[ua].getWorldPosition(p0);B[la].getWorldPosition(p1);const v=p1.sub(p0).applyQuaternion(iq);const el=Math.atan2(v.y,Math.hypot(v.x,v.z));T(ua,0,0,1,-sd*el);
@@ -1654,7 +1654,7 @@ function pose(av,e,ph,bt,mv,t,dt){
   else if(e==='stomp'){hy=.9+b*.06;ll=-b*.35;lr=(bt%2?-.35:0)*b;al=[-.6-b*.3,0,.3];ar=[-.6-(1-b)*.3,0,-.3];cx=.15;nx=b*.25}
   else if(e==='parado'){hy=.95;al=[0,0,.12];ar=[0,0,-.12];nx=Math.pow(b,1.6)*.1}
   else if(e==='tpose'){hy=.95;al=[0,0,1.57];ar=[0,0,-1.57]}
-  else if(e==='jamal'){const A=bt%8<4,q=bt%4;hy=.92+b*.04;ll=A?-.15:(q<3?-b*.5:Math.sin(ph*Math.PI*2)*.4);lr=A?(q<3?-b*.5:Math.sin(ph*Math.PI*2)*.4):-.15;al=A?[-.2,0,.15]:[-.3,0,.7];ar=A?[-.3,0,-.7]:[-.2,0,-.15];cx=.1;nx=b*.1}
+  else if(e==='jamal'){const A=bt%8<4,q=bt%4;hy=.92+b*.04;ll=A?-.15:(q<3?-b*.5:Math.sin(ph*Math.PI*2)*.4);lr=A?(q<3?-b*.5:Math.sin(ph*Math.PI*2)*.4):-.15;{const k=.5+Math.sin((bt+ph)*Math.PI)*.5;al=[-.3-k*1.1,0,.15];ar=[-.3-(1-k)*1.1,0,-.15]}cx=.1;nx=b*.1}
   else if(e==='largo'||e==='estica'){hy=.9+b*.06;ll=-b*.5;al=[-.8,0,.4];ar=[-.8,0,-.4];nx=b*.2}
   else if(e==='pisada'){const l=bt%2===0;hy=.9+b*.12;ll=l?-b*.9:-.1;lr=l?-.1:-b*.9;al=[-.5-b*.5,0,.2+b*.3];ar=[-.5-b*.5,0,-.2-b*.3];cx=.28-b*.1;nx=(1-b)*.2}
   else if(e==='sarrinho'){const l=bt%2===0,t8=bt%8>=4;hy=.9+b*.06;ll=t8?(bt%8<6?Math.sin((bt+ph)*Math.PI*2)*.3:-.5-b*.3):(l?-b*1.1:.3*(1-b));lr=t8?(bt%8<6?-.5-b*.3:Math.sin((bt+ph)*Math.PI*2)*.3):(l?.3*(1-b):-b*1.1);al=[l?-.8*b:.3*b,0,.2];ar=[l?.3*b:-.8*b,0,-.2];cx=.2}
