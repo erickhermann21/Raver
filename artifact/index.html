@@ -1189,13 +1189,15 @@ function poseRig(av,e,ph,bt,mv,t,dt){if(GLIDE[e])mv=false;// these keep their po
     T('ual',1,0,0,-f*.7);T('lal',1,0,0,-1.2);T('uar',1,0,0,f*.7);T('lar',1,0,0,-1.2)}
   else if(e==='rebolado'){const a=t*4.2;R.root.position.x=Math.cos(a)*.05;R.root.position.y=Y0-.09;T('hips',0,0,1,Math.cos(a)*.16);T('hips',1,0,0,Math.sin(a)*.12);T('chest',0,0,1,-Math.cos(a)*.18);T('chest',1,0,0,.12);
     T('ull',1,0,0,-.45);T('lll',1,0,0,.8);T('ulr',1,0,0,-.45);T('llr',1,0,0,.8);T('ull',0,0,1,.12);T('ulr',0,0,1,-.12);T('ual',1,0,0,-.5);T('ual',0,0,1,-.15);T('lal',1,0,0,-.4);T('uar',1,0,0,-.5);T('uar',0,0,1,.15);T('lar',1,0,0,-.4)}
-  else if(e==='pisada'){// circle stomp: one hop per beat landing on the beat, knees alternate, fists rise to the chest in the air; the last beats of each 8 clap on the landing
-    const l=bt%2===0,h=b,w=Math.sin((bt+ph)*Math.PI),p8=bt%8+ph,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},c=sm(p8-5)*(1-sm(p8-7)),mx=(p,q)=>p+(q-p)*c;
-    R.root.position.y=Y0-.05+h*.13;R.root.position.x=w*.05;T('chest',1,0,0,.3-h*.1);T('chest',0,1,0,w*.16);T('head',1,0,0,-.12+(1-h)*.2);
-    T(l?'ull':'ulr',1,0,0,-.35-h*.75);T(l?'lll':'llr',1,0,0,.65+h*.8);T(l?'ulr':'ull',1,0,0,-.35+h*.25);T(l?'llr':'lll',1,0,0,.65-h*.3);
-    // arms are aimed at fixed directions so both sides match whatever the idle pose is: [landing, air, clap landing, clap air]
-    const D=(a,p,q,r)=>a.map((v,k)=>mx(v+(p[k]-v)*h,q[k]+(r[k]-q[k])*h)),U=D([.3,-.93,-.12],[.62,-.72,-.1],[.12,-.86,.42],[.4,-.8,.3]),F=D([-.35,-.2,.9],[-.72,.3,.62],[-.8,.12,.58],[-.25,.15,.95]);
-    for(const [ua,la,wa,sd] of [['ual','lal','wl',1],['uar','lar','wr',-1]]){aim(av,B[ua],B[la],sd*U[0],U[1],U[2]);aim(av,B[la],B[wa],sd*F[0],F[1],F[2])}}
+  else if(e==='pisada'){// zikr, the Chechen Sufi ring ("Muslim style techno"): crouched, quick stamping steps going round the ring, a knee lifts on every beat,
+    // fists hang low in front of the hips and swing with the steps, the chest leans in and the head nods on each stamp
+    const l=bt%2===0,h=b,s=Math.sin((bt+ph)*Math.PI),k=Math.sin(ph*Math.PI);
+    R.root.position.y=Y0-.08+h*.06;R.root.position.x=0;T('chest',1,0,0,.34+(1-h)*.07);T('chest',0,1,0,s*.09);T('chest',0,0,1,-s*.04);T('head',1,0,0,.04+(1-h)*.2);
+    const up=l?'ull':'ulr',lo=l?'lll':'llr',su=l?'ulr':'ull',sl=l?'llr':'lll';
+    T(up,1,0,0,-.32-k*.7);T(lo,1,0,0,.5+k*.85);T(su,1,0,0,-.3+k*.08);T(sl,1,0,0,.5-k*.12);
+    // arms aimed at directions in the dancer's own space so every rig matches: upper arm down and a little out, forearm forward, fist at the hip
+    for(const [ua,la,wa,sd] of [['ual','lal','wl',1],['uar','lar','wr',-1]]){const fw=(sd>0?!l:l)?k*.22:-k*.12;
+      aim(av,B[ua],B[la],sd*.24,-.95,.1+fw);aim(av,B[la],B[wa],-sd*.12,-.5-k*.15,.85)}}
   else if(e==='sarrinho'){// sarrinho (Brazilian shuffle): 4 beats of running man, then a T-step to each side (support heel twists, other leg flicks out); low pumping fists
     const p8=bt%8,l=bt%2===0,h=b,tw=Math.sin((bt+ph)*Math.PI*2);T('chest',1,0,0,.22);T('head',1,0,0,-.05+h*.12);
     if(p8<4){R.root.position.y=Y0-.06+h*.09;R.root.position.x=0;
@@ -1921,9 +1923,9 @@ const clampX=x=>Math.max(-40,Math.min(40,x));
 
 /* ---------- Pisada in a circle: whoever dances it close by shares one tight turning ring, everyone facing its centre ---------- */
 // a ring is {x,z: centre, a: phase, o: id of who opened it, j: when this dancer joined, k: this dancer}. Every client works out all the places itself, so nothing is streamed while it turns
-const RINGID=Math.random().toString(36).slice(2,10),RINGW=.36,RINGNEAR=7;let ringTold=false;
+const RINGID=Math.random().toString(36).slice(2,10),RINGW=.62,RINGNEAR=7;let ringTold=false;
 // about .9 m from shoulder to shoulder; alone there is no ring to walk
-const ringR=N=>N<2?0:Math.max(.65,.45/Math.sin(Math.PI/N)),ringT=()=>(Date.now()/1000*RINGW)%(Math.PI*2);
+const ringR=N=>N<2?0:Math.max(1.1,.6/Math.sin(Math.PI/N)),ringT=()=>(Date.now()/1000*RINGW)%(Math.PI*2);   /* RINGW rad/s */
 function cleanRing(g){if(!g||typeof g!=='object')return null;const x=+g.x,z=+g.z,a=+g.a,j=+g.j;if(![x,z,a,j].every(isFinite)||typeof g.o!=='string'||typeof g.k!=='string'||Math.hypot(x,z)>40)return null;return{x,z,a,j,o:g.o.slice(0,12),k:g.k.slice(0,12)}}
 // solid things on the floor [x, z, radius]: the sculpture in the middle, the bonfire camp, the front columns
 const RINGOBS=[[0,5,2.7],[0,27,4.6],[-12,-13.5,1.9],[12,-13.5,1.9]];
@@ -1948,7 +1950,7 @@ function ringTick(t,dt){
   for(const q of G.values()){const N=q.m.length;if(N<2){q.m[0].who.rgW=false;continue}// alone: dance where you are
     if(me.ring&&q.g.o===me.ring.o&&!ringTold){ringTold=true;toast('Roda formada! Ande para sair dela')}
     q.m.sort((p,s)=>p.g.j-s.g.j||(p.g.k<s.g.k?-1:1));const R=ringR(N),T=q.g.a+ringT();
-    q.m.forEach((p,i)=>{const th=T+i/N*Math.PI*2,h=ringStep(p.who,p.pos,q.g.x+Math.sin(th)*R,q.g.z+Math.cos(th)*R,th+Math.PI,dt);if(p.who===me)me.rot=h;else{p.who.tr=h;p.who.tp.copy(p.pos)}})}
+    q.m.forEach((p,i)=>{const th=T+i/N*Math.PI*2,h=ringStep(p.who,p.pos,q.g.x+Math.sin(th)*R,q.g.z+Math.cos(th)*R,th+Math.PI/2,dt);if(p.who===me)me.rot=h;else{p.who.tr=h;p.who.tp.copy(p.pos)}})}
 }
 
 /* ---------- music / beat ---------- */
